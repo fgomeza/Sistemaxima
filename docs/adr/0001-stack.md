@@ -63,6 +63,8 @@ docs/
 - Export a Excel con `exceljs` (su dependencia `uuid` tiene un aviso de `npm audit` que no aplica: no se le pasan buffers).
 - El login usa un código de 6 dígitos o un enlace `token_hash` (funciona aunque se abra en otro dispositivo).
 
+- **Instalable** (6 dic 2026), como Aprende: `manifest.ts` en modo `standalone` (deja visible la barra de estado del teléfono; sin botón de pantalla completa), íconos generados con `next/og` a partir del logo y actualización silenciosa con `/version.json` + `UpdateRoot`. Sin service worker: Chrome ya no lo pide para instalar, y la app no funciona sin conexión de todos modos.
+
 ## Consecuencias
 
 - Se reutiliza lo que Fran ya sabe y la configuración de Netlify.

@@ -14,6 +14,7 @@
 - Contribution rates (CCSS, INS) and payroll parameters live in dated tables, never hard-coded.
 - No real cédulas, bank accounts, phone numbers, passwords or credentials in code, seeds, fixtures or docs. Founders-only columns stay founders-only in RLS.
 - RLS is on from the first migration. Workers must never see salaries or company finances.
+- Every new table also needs `grant select, insert, update, delete ... to authenticated` in its migration: hosted Supabase no longer grants it by default. Never grant to `anon`.
 - Files: the only approved upload is one file per supplier quote (AR-003). Anything else needs Francisco's approval.
 - Pure business logic (payroll, jornadas, estimates, IVA) lives in `src/domain/` with no I/O. Database access only from `src/server/` with `import 'server-only'`. Validate every input with Zod.
 - Migrations live in `supabase/migrations/`. Develop against local Supabase. Francisco applies migrations to the remote project himself; never push them.

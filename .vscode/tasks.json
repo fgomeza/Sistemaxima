@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "wait for dev server",
+      "type": "shell",
+      "command": "for i in $(seq 120); do curl -s -o /dev/null http://localhost:3000 && exit 0; sleep 0.5; done; echo 'dev server did not start' >&2; exit 1",
+      "presentation": { "reveal": "silent", "close": true },
+      "problemMatcher": []
+    }
+  ]
+}

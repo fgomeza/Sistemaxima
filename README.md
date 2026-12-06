@@ -36,6 +36,27 @@ npm run dev
 
 El asistente escribe `.env.local` y se puede volver a correr (recuerda lo ya guardado). Los tests de RLS (`npm run db:test`) dependen del seed ficticio, así que se corren contra Supabase local.
 
+## Publicar en Netlify
+
+`netlify.toml` ya está listo: cada deploy corre `npm run check` y el build.
+
+1. En Netlify, conecta el repo (rama `main`).
+2. En **Site configuration → Environment variables**, agrega:
+   - `NEXT_PUBLIC_SUPABASE_URL` (con `https://`)
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `SUPABASE_SECRET_KEY` (solo el servidor la usa; Netlify la sigue revisando con su detector de secretos)
+   - `NEXT_PUBLIC_SITE_URL` = la URL del sitio en Netlify
+3. En Supabase → **Authentication → URL Configuration**: pon esa URL como Site URL y agrega `https://<sitio>/**` a las Redirect URLs.
+
+## Instalar en el teléfono
+
+La app se instala como un ícono más y se abre sin la barra del navegador.
+
+- **Android (Chrome):** menú ⋮ → *Instalar app* (o *Agregar a la pantalla principal*).
+- **iPhone/iPad (Safari):** botón Compartir → *Agregar a inicio*.
+
+Instalada, se actualiza sola: después de un deploy, la próxima vez que se abra en Inicio carga la versión nueva (nunca a medio formulario). El ícono sale de `public/LimpiezaMaximaLogo-small.png`; para que se vea nítido, reemplázalo por una versión de al menos 512 px y ajusta la proporción en `src/lib/app-icon.tsx`.
+
 ## Qué hay
 
 | Pantalla | Para qué |

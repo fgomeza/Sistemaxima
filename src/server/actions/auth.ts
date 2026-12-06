@@ -25,7 +25,7 @@ export async function sendLoginCode(_: LoginState, form: FormData): Promise<Logi
   }
   return {
     status: 'ok',
-    message: 'Si el correo tiene acceso, te llegó un código. Revisa también la carpeta de spam.',
+    message: 'Si el correo tiene acceso, te llegó un correo para entrar. Revisa también la carpeta de spam.',
     email: parsed.data,
     step: 'code',
   };

@@ -1,13 +1,21 @@
 -- RLS: founders see everything; workers and anonymous requests see nothing (AGENTS.md).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(32);
 
 -- Every public table has RLS enabled.
 select is(
   (select count(*)::int from pg_tables where schemaname = 'public' and not rowsecurity),
   0,
   'every public table has RLS enabled'
+);
+
+-- Signed-in users have table privileges (RLS decides the rows); anon has none.
+select ok(
+  (select bool_and(has_table_privilege('authenticated', format('public.%I', tablename), 'select'))
+     and not bool_or(has_table_privilege('anon', format('public.%I', tablename), 'select'))
+   from pg_tables where schemaname = 'public'),
+  'authenticated can query every public table and anon cannot'
 );
 
 -- Founder (María).
@@ -51,12 +59,12 @@ select throws_ok(
 reset role;
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select is_empty('select * from public.people', 'anon sees no people');
-select is_empty('select * from public.employments', 'anon sees no employments');
-select is_empty('select * from public.time_entries', 'anon sees no time entries');
-select is_empty('select * from public.clients', 'anon sees no clients');
-select is_empty('select * from public.jobs', 'anon sees no jobs');
-select is_empty('select * from public.payroll_rates', 'anon sees no payroll rates');
+select throws_ok('select * from public.people', '42501', null, 'anon cannot read people');
+select throws_ok('select * from public.employments', '42501', null, 'anon cannot read employments');
+select throws_ok('select * from public.time_entries', '42501', null, 'anon cannot read time entries');
+select throws_ok('select * from public.clients', '42501', null, 'anon cannot read clients');
+select throws_ok('select * from public.jobs', '42501', null, 'anon cannot read jobs');
+select throws_ok('select * from public.payroll_rates', '42501', null, 'anon cannot read payroll rates');
 select throws_ok(
   $$insert into public.clients (name) values ('Intento anónimo')$$,
   '42501', null, 'anon cannot insert'

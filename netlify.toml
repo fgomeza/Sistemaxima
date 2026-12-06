@@ -3,10 +3,16 @@
 [build]
   # Lint, typecheck and unit tests must pass before a deploy goes out.
   command = "npm run check && npm run build"
+  # The Next.js build output, which the adapter reads.
   publish = ".next"
 
 [build.environment]
   NEXT_TELEMETRY_DISABLED = "1"
+  # NEXT_PUBLIC_* values are embedded in the build output on purpose; keep Netlify's secret
+  # scanner from failing the deploy on them. SUPABASE_SECRET_KEY is still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,NEXT_PUBLIC_SITE_URL"
 
+# Netlify's Next.js adapter. Declared explicitly so it always runs; update it by bumping the
+# @netlify/plugin-nextjs devDependency.
 [[plugins]]
   package = "@netlify/plugin-nextjs"

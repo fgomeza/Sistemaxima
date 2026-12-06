@@ -29,6 +29,9 @@ export function LoginForm() {
   return (
     <form action={verify} className="space-y-4">
       <FormMessage state={verified.status === 'idle' ? sent : verified} />
+      <p className="text-sm text-slate-600">
+        Toca el enlace del correo desde este mismo navegador, o escribe aquí el código si el correo lo trae.
+      </p>
       <input type="hidden" name="email" value={email} />
       <Field label={`Código enviado a ${email}`} name="token">
         {(p) => (

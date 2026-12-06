@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Next.js: dev server",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev -- --inspect",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Next.js: browser (waits for server)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "wait for dev server",
+      "cascadeTerminateToConfigurations": ["Next.js: dev server"],
+      "presentation": { "hidden": true }
+    },
+    {
+      "name": "Next.js: attach Chrome to running dev server",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Next.js: dev + browser",
+      "configurations": [
+        "Next.js: dev server",
+        "Next.js: browser (waits for server)"
+      ],
+      "stopAll": true
+    }
+  ]
+}
