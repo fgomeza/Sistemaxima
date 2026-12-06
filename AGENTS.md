@@ -1,0 +1,41 @@
+# AGENTS.md
+
+## Project rules
+
+- Before writing code, read `README.md`, `docs/preguntas-y-supuestos.md`, the module you touch in `docs/modulos/`, and the relevant sections of `docs/fuentes/HANDOFF.html`. The handoff is the source of truth for the data model, rules (DR-xxx, AR-xxx) and screens (S-xxx).
+- `docs/fuentes/HANDOFF.html` is not in the repo yet. Until it is, the schema in `supabase/migrations/` was inferred from `docs/` and is listed under "Supuestos de implementación" in `docs/preguntas-y-supuestos.md`. When the handoff arrives, reconcile the schema with it before building on top.
+- New payroll rules use provisional IDs `PR-xxx` until Francisco assigns DR numbers.
+- Never invent business rules. If the docs don't cover a case, ask Francisco and record the answer in `docs/preguntas-y-supuestos.md`.
+- Respect design status: *confirmed* → build as written; *candidate* → build, keep easy to change; *not designed* (handoff §7) or a rejected screen → do not build without Francisco's confirmation.
+- Cite rule and screen IDs in code comments and test names (e.g. `DR-015 quote totals`). IDs are stable; never renumber.
+- UI text and stored values (statuses, kinds, categories) are Spanish. Table and column names are English `snake_case`, tables plural. Every table has `id uuid`, `created_at`, `updated_at`.
+- Money is `numeric(14,2)` with its own currency column (`CRC` | `USD`). Never `float`. Never convert across currencies in derived figures.
+- Derived values (totals, balances, por cobrar, por pagar, statuses that can be computed) are never stored: compute them in views or queries.
+- Contribution rates (CCSS, INS) and payroll parameters live in dated tables, never hard-coded.
+- No real cédulas, bank accounts, phone numbers, passwords or credentials in code, seeds, fixtures or docs. Founders-only columns stay founders-only in RLS.
+- RLS is on from the first migration. Workers must never see salaries or company finances.
+- Files: the only approved upload is one file per supplier quote (AR-003). Anything else needs Francisco's approval.
+- Pure business logic (payroll, jornadas, estimates, IVA) lives in `src/domain/` with no I/O. Database access only from `src/server/` with `import 'server-only'`. Validate every input with Zod.
+- Migrations live in `supabase/migrations/`. Develop against local Supabase. Francisco applies migrations to the remote project himself; never push them.
+- Don't start Docker or Supabase without asking.
+- Next.js 16 runs with `cacheComponents` off (every screen reads the session). Server actions return `ActionState` (`src/server/forms.ts`); forms use `useActionState`.
+- Run `npm run check` (lint + typecheck + tests) before finishing a task.
+- Docs are in Spanish; code, identifiers and commit messages in English.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

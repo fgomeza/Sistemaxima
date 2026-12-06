@@ -1,0 +1,6 @@
+<h2>Entrar a Sistemaxima</h2>
+<p>Tu código es:</p>
+<p style="font-size: 28px; font-weight: bold; letter-spacing: 4px">{{ .Token }}</p>
+<p>O toca este enlace desde el mismo teléfono o computadora donde lo pediste:</p>
+<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Entrar</a></p>
+<p>Si no lo pediste, ignora este correo.</p>

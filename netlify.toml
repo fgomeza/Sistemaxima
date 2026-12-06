@@ -1,0 +1,12 @@
+# Netlify: Git-connected deploys from `main`. Node version comes from .nvmrc.
+
+[build]
+  # Lint, typecheck and unit tests must pass before a deploy goes out.
+  command = "npm run check && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

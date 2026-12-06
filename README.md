@@ -1,0 +1,75 @@
+# Sistemaxima
+
+Aplicación web administrativa de **Innovaxima S.A.** (marca comercial *Limpieza Máxima*), una empresa costarricense de limpieza industrial.
+
+Va a ser el sistema de registro de la empresa, que hoy funciona con un grupo de WhatsApp, archivos de Excel y la memoria de cada uno. Cubre ventas (cotizaciones), operaciones (trabajos y cuadrillas), finanzas (gastos, cobros, préstamos, IVA), personal (horas, capacitaciones y, después, planilla), legal y activos.
+
+## Estado
+
+**MVP en construcción**: Fase 0 (cimientos) y Fase 1 (trabajos, horas y reporte de planilla informativo) del [roadmap](docs/roadmap.md). Los supuestos tomados están en [preguntas-y-supuestos](docs/preguntas-y-supuestos.md); los de la Ronda 7 son del código.
+
+Stack: Next.js 16 + React 19 + Supabase (Postgres, Auth) + Tailwind. Ver [ADR 0001](docs/adr/0001-stack.md).
+
+## Cómo correrlo en local
+
+Requiere Node ≥ 24 y Docker (para Supabase local).
+
+```bash
+npm install
+npm run db:start     # levanta Supabase local y escribe .env.local
+npm run db:reset     # aplica migraciones y el seed ficticio
+npm run dev          # http://localhost:3000
+```
+
+- Para entrar, usa un correo del seed (p. ej. `fran@example.test`). El código llega a Mailpit: http://127.0.0.1:54324.
+- `npm run check`: lint + tipos + tests. `npm run db:test`: tests de RLS (pgTAP). `npm run test:e2e`: Playwright contra local.
+- `npm run db:types` regenera `src/server/database.types.ts` después de cambiar migraciones.
+- Las migraciones al proyecto remoto las aplica Fran.
+
+### Con un proyecto de Supabase en la nube (sin Docker)
+
+```bash
+npm install
+./scripts/setup-supabase-cloud.sh   # asistente: proyecto, llaves, migraciones, Auth, SMTP, primer socio
+npm run dev
+```
+
+El asistente escribe `.env.local` y se puede volver a correr (recuerda lo ya guardado). Los tests de RLS (`npm run db:test`) dependen del seed ficticio, así que se corren contra Supabase local.
+
+## Qué hay
+
+| Pantalla | Para qué |
+|---|---|
+| Inicio | Trabajos de la semana, horas de hoy y accesos rápidos |
+| Horas | Registrar entrada y salida de la cuadrilla desde el teléfono, con jornada, extras y feriados al instante |
+| Trabajos | Trabajos con cliente, cuadrilla, horas y costo de mano de obra (ordinaria, extra, feriado, cargas) |
+| Planilla | Reporte informativo por período y persona: salario, extras, feriados, cargas, aguinaldo del período y acumulado; exporta a Excel y CSV |
+| Clientes, Personas, Empresa | Datos base; contrataciones por persona; dar acceso de socio |
+| Configuración | Feriados, tasas de cargas y parámetros de jornada, todos con fecha |
+
+## Código
+
+```
+src/domain/     lógica pura (planilla, jornadas, aguinaldo, cargas) con tests
+src/server/     acceso a Supabase (RLS), acciones del servidor, esquemas Zod
+src/app/        pantallas (Next.js App Router)
+supabase/       migraciones, seed ficticio, tests de RLS
+tests/, e2e/    Vitest y Playwright
+```
+
+## Documentación
+
+| Documento | Para qué |
+|---|---|
+| [docs/vision.md](docs/vision.md) | Problema, usuarios, principios y lo que **no** se va a hacer |
+| [docs/GLOSARIO.md](docs/GLOSARIO.md) | Lenguaje del negocio que usan la app y el código |
+| [docs/requisitos-reunion.md](docs/requisitos-reunion.md) | Lo que pidieron los socios en la reunión, comparado con el handoff |
+| [docs/preguntas-y-supuestos.md](docs/preguntas-y-supuestos.md) | **Preguntas abiertas y los supuestos tomados mientras tanto. Empezar por aquí al revisar.** |
+| [docs/roadmap.md](docs/roadmap.md) | Orden de construcción propuesto |
+| [docs/modulos/](docs/modulos/) | Ideas por módulo: planilla y horas, recordatorios, clientes y contratos, costos por trabajo |
+| [docs/reglas-de-negocio/legislacion-laboral-cr.md](docs/reglas-de-negocio/legislacion-laboral-cr.md) | Reglas laborales de Costa Rica que tiene que validar la contadora |
+| [docs/adr/](docs/adr/) | Decisiones de arquitectura |
+| [docs/fuentes/](docs/fuentes/) | Fuentes originales: el handoff de diseño y la transcripción de la reunión |
+| [AGENTS.md](AGENTS.md) | Reglas para agentes de código |
+
+La **fuente de verdad del modelo de datos, las reglas y las pantallas** es [docs/fuentes/HANDOFF.html](docs/fuentes/HANDOFF.html). Los documentos de `docs/` lo resumen y le agregan lo nuevo, pero no lo copian.
