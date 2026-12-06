@@ -19,6 +19,7 @@
 - Pure business logic (payroll, jornadas, estimates, IVA) lives in `src/domain/` with no I/O. Database access only from `src/server/` with `import 'server-only'`. Validate every input with Zod.
 - Migrations live in `supabase/migrations/`. Develop against local Supabase. Francisco applies migrations to the remote project himself; never push them.
 - Don't start Docker or Supabase without asking.
+- From a `'use client'` module, server files import only components; shared data and helpers go in a plain module (enforced by `tests/unit/client-boundary.test.ts`).
 - Next.js 16 runs with `cacheComponents` off (every screen reads the session). Server actions return `ActionState` (`src/server/forms.ts`); forms use `useActionState`.
 - Run `npm run check` (lint + typecheck + tests) before finishing a task.
 - Docs are in Spanish; code, identifiers and commit messages in English.
