@@ -65,7 +65,7 @@ Instalada, se actualiza sola: después de un deploy, la próxima vez que se abra
 | Horas | Registrar entrada y salida de la cuadrilla desde el teléfono, con jornada, extras y feriados al instante |
 | Trabajos | Trabajos con cliente, cuadrilla, horas y costo de mano de obra (ordinaria, extra, feriado, cargas) |
 | Planilla | Reporte informativo por período y persona: salario, extras, feriados, cargas, aguinaldo del período y acumulado; exporta a Excel y CSV |
-| Clientes, Personas, Empresa | Datos base; contrataciones por persona; dar acceso de socio |
+| Clientes, Personas, Empresa | Datos base; contrataciones por persona; dar acceso de socio y reenviar la invitación a quien no la ha aceptado |
 | Configuración | Feriados, tasas de cargas y parámetros de jornada, todos con fecha |
 
 ## Código

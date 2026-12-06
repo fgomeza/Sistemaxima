@@ -4,6 +4,7 @@ import { todayInCostaRica } from '@/domain/dates';
 import type { Currency } from '@/domain/money';
 import { formatDate, formatMoney, WEEKDAYS } from '@/lib/format';
 import { updatePerson } from '@/server/actions/people';
+import { getInviteStatus } from '@/server/queries/auth';
 import { getPerson, getRole, listEmployments } from '@/server/queries/core';
 import { PersonForm } from '../person-form';
 import { AccessPanel } from './access-panel';
@@ -13,7 +14,11 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const person = await getPerson(id);
   if (!person) notFound();
-  const [employments, role] = await Promise.all([listEmployments(id), getRole(person.auth_user_id)]);
+  const [employments, role, inviteStatus] = await Promise.all([
+    listEmployments(id),
+    getRole(person.auth_user_id),
+    getInviteStatus(person.auth_user_id),
+  ]);
   const today = todayInCostaRica();
 
   return (
@@ -56,7 +61,13 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           <EmploymentForm personId={id} />
         </Card>
 
-        <AccessPanel personId={id} hasEmail={!!person.email} hasLogin={!!person.auth_user_id} role={role} />
+        <AccessPanel
+          personId={id}
+          hasEmail={!!person.email}
+          hasLogin={!!person.auth_user_id}
+          role={role}
+          invitePending={inviteStatus === 'pendiente'}
+        />
       </div>
     </>
   );

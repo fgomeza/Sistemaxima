@@ -6,6 +6,7 @@ import { publicEnv } from '@/lib/env';
 import { dbError, parseForm, type ActionState } from '../forms';
 import { closeEmploymentSchema, employmentSchema, personSchema, uuid } from '../schemas';
 import { founderClient, requireFounder } from '../session';
+import { getInviteStatus } from '../queries/auth';
 import { createAdminClient } from '../supabase';
 
 // S-013 people and employments.
@@ -119,4 +120,35 @@ export async function revokeAccess(personId: string): Promise<ActionState> {
   if (del.error) return dbError(del.error);
   revalidatePath(`/personas/${person.id}`);
   return { status: 'ok', message: 'Acceso quitado.' };
+}
+
+/** Sends the invitation again, only to a login that has not accepted it yet. */
+export async function resendInvitation(personId: string): Promise<ActionState> {
+  await requireFounder();
+  const supabase = await founderClient();
+  const { data: person, error } = await supabase
+    .from('people')
+    .select('id, auth_user_id')
+    .eq('id', uuid.parse(personId))
+    .single();
+  if (error) return dbError(error);
+  if (!person.auth_user_id) return { status: 'error', message: 'Esta persona todavía no tiene acceso.' };
+
+  const status = await getInviteStatus(person.auth_user_id);
+  if (status === 'aceptada') {
+    return {
+      status: 'error',
+      message: 'Ya aceptó la invitación: puede entrar desde la página de inicio de sesión con su correo.',
+    };
+  }
+  const admin = createAdminClient();
+  const { data: login } = await admin.auth.admin.getUserById(person.auth_user_id);
+  const email = login.user?.email;
+  if (!email) return { status: 'error', message: 'No se encontró el correo de su acceso.' };
+
+  const invited = await admin.auth.admin.inviteUserByEmail(email, {
+    redirectTo: `${publicEnv().siteUrl}/auth/confirm`,
+  });
+  if (invited.error) return { status: 'error', message: `No se pudo reenviar: ${invited.error.message}` };
+  return { status: 'ok', message: `Invitación reenviada a ${email}.` };
 }
