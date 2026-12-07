@@ -55,7 +55,7 @@ La app se instala como un ícono más y se abre sin la barra del navegador.
 - **Android (Chrome):** menú ⋮ → *Instalar app* (o *Agregar a la pantalla principal*).
 - **iPhone/iPad (Safari):** botón Compartir → *Agregar a inicio*.
 
-Instalada, se actualiza sola: después de un deploy, la próxima vez que se abra en Inicio carga la versión nueva (nunca a medio formulario). El ícono sale de `public/LimpiezaMaximaLogo-small.png`; para que se vea nítido, reemplázalo por una versión de al menos 512 px y ajusta la proporción en `src/lib/app-icon.tsx`.
+Instalada, se actualiza sola: revisa si hay versión nueva cada vez que pasa a segundo plano o vuelve, y la aplica al pasar a segundo plano estando en Inicio (al volver ya está nueva) o al navegar a Inicio. Nunca al abrirla, para que abra rápido, y nunca a medio formulario. El ícono sale de `public/LimpiezaMaximaLogo-small.png`; para que se vea nítido, reemplázalo por una versión de al menos 512 px y ajusta la proporción en `src/lib/app-icon.tsx`.
 
 ## Qué hay
 

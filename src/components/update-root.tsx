@@ -1,41 +1,57 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { reload } from '@/lib/reload';
 import { UPDATE_CHECK_EVENT } from '@/lib/update';
 
-// Silent updates (same as Aprende). Installed to the home screen, the app is paused rather than
-// restarted, so it can run an old version for days. Each time it comes back to the foreground it
-// asks which build is deployed; if it is a new one, it reloads on Inicio, never in the middle of
-// a form such as Registrar horas.
+const HOME = '/';
+
+// Silent updates. Installed to the home screen, the app is paused rather than restarted, so it
+// can run an old build for days (a real restart already loads the new one). It asks which build
+// is deployed whenever it goes to the background or comes back, and applies a new one only at
+// moments that cost nothing:
+// - going to the background on Inicio: reload while hidden, so it is already new on return;
+// - navigating to Inicio: the user is changing screens anyway.
+// Never on resume (it would make opening the app slower) and never on another page, so nothing
+// in progress, like Registrar horas, is lost.
 export function UpdateRoot() {
   const path = usePathname();
-  const [pending, setPending] = useState(false);
+  const pathRef = useRef(path);
+  const pending = useRef(false);
 
   useEffect(() => {
-    const fetchBuild = () => {
+    const onHomeAndHidden = () => pathRef.current === HOME && document.visibilityState === 'hidden';
+
+    const check = () => {
       fetch('/version.json', { cache: 'no-store' })
         .then((r) => r.json())
         .then((v: { build?: unknown }) => {
-          if (typeof v.build === 'string' && v.build !== process.env.APP_BUILD_ID) setPending(true);
+          if (typeof v.build !== 'string' || v.build === process.env.APP_BUILD_ID) return;
+          pending.current = true;
+          if (onHomeAndHidden()) reload();
         })
         .catch(() => {}); // Offline or a bad answer: keep the running version.
     };
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') fetchBuild();
+
+    const onVisibility = () => {
+      if (pending.current && onHomeAndHidden()) reload();
+      else check();
     };
-    document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener(UPDATE_CHECK_EVENT, fetchBuild);
+
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener(UPDATE_CHECK_EVENT, check);
     return () => {
-      document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener(UPDATE_CHECK_EVENT, fetchBuild);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener(UPDATE_CHECK_EVENT, check);
     };
   }, []);
 
   useEffect(() => {
-    if (pending && path === '/') reload();
-  }, [pending, path]);
+    const previous = pathRef.current;
+    pathRef.current = path;
+    if (pending.current && path === HOME && previous !== HOME) reload();
+  }, [path]);
 
   return null;
 }

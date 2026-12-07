@@ -65,6 +65,8 @@ docs/
 
 - **Instalable** (6 dic 2026), como Aprende: `manifest.ts` en modo `standalone` (deja visible la barra de estado del teléfono; sin botón de pantalla completa), íconos generados con `next/og` a partir del logo y actualización silenciosa con `/version.json` + `UpdateRoot`. Sin service worker: Chrome ya no lo pide para instalar, y la app no funciona sin conexión de todos modos.
 
+- **Cuándo se actualiza la app instalada** (6 dic 2026): revisa `/version.json` al pasar a segundo plano y al volver; aplica la versión nueva solo al pasar a segundo plano estando en Inicio (recarga sin que se vea) o al navegar a Inicio. No recarga al volver (abriría más lento) ni en otras pantallas (se perdería lo que se está llenando). `deploymentId` de Next.js queda apagado porque recargaría en cualquier navegación.
+
 ## Consecuencias
 
 - Se reutiliza lo que Fran ya sabe y la configuración de Netlify.
