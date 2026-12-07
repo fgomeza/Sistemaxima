@@ -27,6 +27,10 @@
 | **8. Planilla completa** | Boletas, CCSS e INS, vacaciones, incapacidades. Se valida contra las planillas reales antes de pagar. | Es la de mayor riesgo legal y necesita meses de datos de horas. | §3 Payroll |
 | Después | Sedes, OCs, SICOP, registro de vehículos y equipos, exportación para la contadora. | §7: esperan diseño. | §7 |
 
+## Trabajo técnico pendiente
+
+- **Pantallas en el cliente con TanStack Query** (navegación instantánea, como Catalogo): ver [ADR 0002](adr/0002-paginas-cliente-con-tanstack-query.md). Fran decidió hacerlo justo después de las mejoras rápidas de velocidad del 6 dic 2026.
+
 ## Verificación de cada fase (del handoff)
 
 - Pasan el lint, el typecheck y el build.

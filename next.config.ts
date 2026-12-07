@@ -9,6 +9,10 @@ const BUILD_ID = process.env.DEPLOY_ID ?? process.env.COMMIT_REF ?? String(Date.
 const nextConfig: NextConfig = {
   env: { APP_BUILD_ID: BUILD_ID },
   serverExternalPackages: ['exceljs'],
+  // Keep visited screens in the client router cache for 5 min so going back is instant. Safe
+  // because every server action calls revalidatePath/redirect, which clears this cache; only the
+  // other founder's edits can take up to 5 min (or a reload) to show.
+  experimental: { staleTimes: { dynamic: 300 } },
   turbopack: {
     rules: {
       '*.css': {

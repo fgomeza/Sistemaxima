@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Innovaxima admin app — build handoff</title>
+<style>
+  :root { --fg:#1d1d1f; --muted:#5f6368; --line:#dadce0; --bg:#fff; --soft:#f6f7f9; --accent:#5b3fa0; --ok:#1e7d4f; --cand:#a15c00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--fg); background:var(--bg); }
+  .wrap { display:grid; grid-template-columns: 260px 1fr; max-width:1280px; margin:0 auto; }
+  nav { position:sticky; top:0; align-self:start; height:100vh; overflow:auto; padding:24px 16px; border-right:1px solid var(--line); font-size:13.5px; }
+  nav a { color:var(--fg); text-decoration:none; display:block; padding:2px 0; }
+  nav a:hover { color:var(--accent); }
+  nav .sub { padding-left:14px; color:var(--muted); }
+  main { padding:32px 48px 96px; min-width:0; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  h2 { font-size:22px; margin:48px 0 12px; padding-top:12px; border-top:2px solid var(--accent); }
+  h3 { font-size:17px; margin:28px 0 6px; }
+  h4 { font-size:15px; margin:18px 0 4px; }
+  p, li { max-width: 80ch; }
+  .meta { color:var(--muted); margin-bottom:24px; }
+  code { font:13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:var(--soft); padding:1px 4px; border-radius:3px; }
+  table { border-collapse:collapse; width:100%; margin:8px 0 16px; font-size:13.5px; }
+  th, td { border:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); font-weight:600; }
+  td:first-child code { white-space:nowrap; }
+  .badge { display:inline-block; font-size:11px; font-weight:600; padding:1px 6px; border-radius:10px; vertical-align:middle; margin-left:6px; }
+  .confirmed { background:#e3f4ea; color:var(--ok); }
+  .candidate { background:#fdf0dc; color:var(--cand); }
+  .notyet { background:#eceff3; color:var(--muted); }
+  .box { background:var(--soft); border-left:4px solid var(--accent); padding:10px 14px; margin:12px 0; }
+  .warn { border-left-color: var(--cand); }
+  .tbl { margin-bottom:22px; }
+  .tbl .purpose { color:var(--muted); margin:0 0 4px; }
+  .rel { font-size:13px; color:var(--muted); margin:-8px 0 0; }
+  dl.rule { margin:0 0 12px; }
+  dl.rule dt { font-weight:600; }
+  dl.rule dd { margin:2px 0 0 0; }
+  .scr { border:1px solid var(--line); border-radius:6px; padding:10px 14px; margin:10px 0; }
+  .scr h4 { margin-top:0; }
+  .scr p { margin:4px 0; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } nav { position:static; height:auto; border-right:0; border-bottom:1px solid var(--line); } main { padding:20px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <strong>Contents</strong>
+  <a href="#purpose">1. Purpose &amp; how to read this</a>
+  <a href="#company">2. The company</a>
+  <a class="sub" href="#people">People</a>
+  <a class="sub" href="#services">Services &amp; clients</a>
+  <a class="sub" href="#howmoney">How money moves</a>
+  <a class="sub" href="#workers">Workers &amp; site access</a>
+  <a class="sub" href="#refnums">Reference figures</a>
+  <a class="sub" href="#glossary">Glossary</a>
+  <a href="#fixed">3. Fixed decisions</a>
+  <a href="#data">4. Data design</a>
+  <a class="sub" href="#conventions">Conventions</a>
+  <a class="sub" href="#a-reference">Reference</a>
+  <a class="sub" href="#a-legal">Legal</a>
+  <a class="sub" href="#a-people">People &amp; payroll</a>
+  <a class="sub" href="#a-sales">Sales</a>
+  <a class="sub" href="#a-operations">Operations</a>
+  <a class="sub" href="#a-finance">Finance</a>
+  <a class="sub" href="#a-assets">Assets</a>
+  <a href="#rules">5. Business rules</a>
+  <a class="sub" href="#data-rules">Data rules (DR)</a>
+  <a class="sub" href="#roles">Roles</a>
+  <a class="sub" href="#app-rules">App rules (AR)</a>
+  <a href="#screens">6. Screens</a>
+  <a class="sub" href="#rejected">Rejected screens</a>
+  <a href="#notyet">7. Known needs not yet designed</a>
+  <a href="#roadmap">8. Roadmap</a>
+  <a href="#open">9. Open questions</a>
+</nav>
+
+<main>
+<h1>Innovaxima admin app — build handoff</h1>
+<div class="meta">For the agent building the app in a new repository. Prepared 2026-12-05 from Francisco's Innovaxima and InnovaximaData workspaces. Self-contained: you do not need, and will not have, the source notes.</div>
+
+<!-- ============================================================ -->
+<h2 id="purpose">1. Purpose &amp; how to read this</h2>
+<p>Innovaxima S.A. is a small Costa Rican industrial-cleaning company. It runs entirely on a WhatsApp group, Excel files and memory. Francisco, one of the four founders and a professional software developer, wants a web app that becomes the company's system of record for admin work: sales (quotes), operations (jobs and crews), finance (expenses, collections, loans, IVA), people (employment, hours, trainings, later payroll), legal and compliance, and assets.</p>
+<p>Since October 2026 the data design has been derived from the company chat logs, read month by month in order. Each table, rule or screen exists only because a real situation in the logs required it, and Francisco approved each one question by question.</p>
+<div class="box warn">
+  <strong>Design maturity.</strong> The logs have been read only up to <strong>April 2024</strong>, which is 7 of about 38 months (the company's history runs Aug 2023 – Sep 2026). The design in sections 4–6 is careful but incomplete: later months will add to it and occasionally change it. Section 7 lists what is already known from later company history but not yet designed.
+  <ul>
+    <li><span class="badge confirmed">confirmed</span> means seen again in later logs or explicitly approved. Build it as written.</li>
+    <li><span class="badge candidate">candidate</span> means added once and approved, but not yet re-confirmed. Build it, but keep it easy to change.</li>
+    <li><span class="badge notyet">not designed</span> (section 7) means do not build it until Francisco confirms the design.</li>
+  </ul>
+</div>
+<p>When something here is ambiguous or you need to decide something it does not cover, ask Francisco. Do not invent business rules. The guiding principle of the design is "a feature exists only when a real need justifies it".</p>
+
+<!-- ============================================================ -->
+<h2 id="company">2. The company</h2>
+<ul>
+  <li><strong>Legal name:</strong> Innovaxima S.A. (sociedad anónima; originally incorporated as <em>Inversiones Axima SA</em>, a name now retired). <strong>Trade name</strong> (public brand, registered with Hacienda): <strong>Limpieza Máxima</strong>. Invoices and legal documents use the legal name; marketing uses the trade name.</li>
+  <li><strong>Country:</strong> Costa Rica. Based in the Heredia / San José area; works anywhere in the country (including Guanacaste, ~4 h away).</li>
+  <li><strong>Founded:</strong> incorporated August 2023; first paid job 27 December 2023.</li>
+  <li><strong>Owners:</strong> four founders with 25% each, all equal in practice (no hierarchy). They are two couples.</li>
+  <li><strong>Size:</strong> 4 founders plus a handful of field workers (2–5 at any time, high turnover). Total revenue Dec 2023 – Apr 2026 was about ₡37.8M (≈ ₡1.35M/month average) over ~52 jobs, with strong growth in 2026.</li>
+  <li><strong>Language:</strong> everything happens in Spanish. The app UI is in Spanish.</li>
+</ul>
+
+<h3 id="people">People (roles in the company)</h3>
+<table>
+  <tr><th>Founder</th><th>Board role</th><th>What they do</th></tr>
+  <tr><td>María</td><td>Secretaria</td><td>Day-to-day operations, sales follow-up, issuing invoices, collections, taxes with the accountant, public tenders (SICOP). The heaviest admin user.</td></tr>
+  <tr><td>Mayu (Marjorie)</td><td>Fiscal</td><td>Admin setup, CCSS/INS payroll paperwork, worker contracts, design/marketing material.</td></tr>
+  <tr><td>Alex (Alexander)</td><td>Presidente</td><td>Technical and field lead: site visits, measuring, pricing, leads the crew on most jobs, equipment.</td></tr>
+  <tr><td>Francisco (Fran)</td><td>Tesorero</td><td>Tech (domains, email, this app); joins some jobs. Full-time software developer elsewhere.</td></tr>
+</table>
+<p>Outside parties that matter for the design: an external notary/lawyer (minutes, contracts, legal filings), an accountant (contadora; files monthly IVA and taxes), banks (BAC main; Banco Nacional / BCR considered), safety training providers, equipment and chemical suppliers, equipment-rental firms and ambulance services.</p>
+
+<h3 id="services">Services &amp; clients</h3>
+<ul>
+  <li><strong>Kitchen hood, duct and extractor cleaning</strong> (<em>limpieza de campanas</em>): the core service. It covers the whole extraction system (hood, filters, duct, extractor fan/motor), done with hot-water pressure washers, foam and degreasers, often at night or on weekends to fit the client's kitchen hours. Priced per hood size or per m² of hood. A service sticker with the next due date is left on each hood, and a report with before/after photos is sent afterwards.</li>
+  <li><strong>Tank cleaning</strong>: underground fire-water tanks, potable-water tanks and small drainage tanks at industrial plants. Usually <strong>confined-space work</strong>, which requires certified crew, an atmosphere meter, a tripod, ropes, a bilge pump and often a generator and an <strong>ambulance on site</strong>. Priced per m³.</li>
+  <li><strong>Other</strong>: roof (lona) cleaning, cemetery vault cleaning (one-off private clients), machine-room washing and industrial painting (since 2026).</li>
+  <li><strong>Clients:</strong> mostly medical-device manufacturers in free-trade zones (<em>zonas francas</em>), food and beverage plants, hotels, restaurants and occasional private individuals. In 2026 the company started bidding in government tenders through SICOP.</li>
+  <li><strong>Recurring contracts</strong> are the backbone: a client agrees to N visits a year (cuatrimestral = every 4 months, trimestral, semestral, bimonthly), sometimes over several years (e.g. "visit 6 of 9" in a 3-year deal). Each visit is a job and is invoiced and paid separately.</li>
+  <li><strong>Intermediaries.</strong> Much of the work comes through intermediary companies that hold the end client's contract and subcontract Innovaxima. The main one is Salvavidas. Others are Sodexo (a facilities manager that administers vendors for several plants), a mechanical workshop that invoices one client on Innovaxima's behalf, and a client's internal workers' association. Innovaxima quotes and invoices the <em>intermediary</em> at Innovaxima's own price; the intermediary adds its own margin, which Innovaxima does not track. Other clients are billed directly.</li>
+  <li><strong>Multi-site clients:</strong> one client company can have several plants or buildings, each with its own contract, schedule and access requirements (e.g. four Coca-Cola FEMSA plants; Boston Scientific Heredia vs. Cartago).</li>
+</ul>
+
+<h3 id="howmoney">How money moves</h3>
+<ul>
+  <li><strong>Currencies:</strong> CRC (colones, the default) and USD. Euro purchases are entered in colones.</li>
+  <li><strong>IVA</strong> (VAT) is 13%. Prices are quoted with or without IVA, and quotes must say which. IVA charged to clients is set aside; IVA paid on purchases is credited against it. The accountant files the return. The founders want the app to show how much IVA is owed so far in the current cycle, without calculating by hand.</li>
+  <li><strong>Electronic invoicing</strong> (<em>factura electrónica</em>) is mandatory and done in an external invoicing program (Facturele). The app records the invoices issued there; it does not issue them. Suppliers must send invoices to a dedicated company mailbox.</li>
+  <li><strong>Payment terms:</strong> small clients pay 50% to book and 50% on completion. Companies pay on credit, typically 30 days (free-trade-zone companies may take 30–90). Intermediaries pay only after their own client pays them. Collections are a constant worry: payroll is often paid from "what is expected from job X".</li>
+  <li><strong>Payment methods:</strong> bank transfer, SINPE (Costa Rica's instant mobile transfer), cash (with a signed receipt).</li>
+  <li><strong>Founder money:</strong> founders frequently pay company expenses from their own pockets or deposit cash. By rule <strong>this is always a loan to the company</strong>, repaid later or converted to share capital only with the founder's consent. There is also an outside loan (₡8M from a founder's relative to buy a duct-cleaning machine, at simple interest, paid monthly).</li>
+  <li><strong>Recurring obligations:</strong> monthly IVA, CCSS (social security) bill, INS (work-risk insurance), municipal licence (patente, quarterly), annual corporate tax, subscriptions (invoicing program, email, domains), vehicle insurance and marchamo (annual road tax).</li>
+</ul>
+
+<h3 id="workers">Workers &amp; site access</h3>
+<ul>
+  <li>Field workers are paid by the day or hour (historically ₡16,000/day, or ₡2,000/hour for an 8-hour day). Some work fixed days and others are called per job. They are paid monthly (on the 15th since late 2024), by transfer or cash. The <strong>company absorbs the worker's CCSS share</strong>, so net pay equals agreed pay.</li>
+  <li>Everyone on payroll must be registered with <strong>CCSS</strong> (social security) and covered by <strong>INS</strong> (work-risk policy). Industrial clients check this.</li>
+  <li><strong>Trainings gate site access.</strong> Courses include heights, confined spaces, first aid, chemical handling and each client's own induction (often online, with an expiry). A person without a client's required course cannot enter that site. Some courses are required only for a particular job (e.g. confined spaces for a tank job at a plant whose kitchen jobs don't need it). Workers must also be on the client's access list or work permit for that job.</li>
+  <li>Sites require a work permit with a written procedure and safety data sheets (MSDS) for every chemical used. Chemicals must be registered with the Ministerio de Salud.</li>
+  <li>Hours are signed on paper time sheets. Overtime, Sundays, holidays (paid double) and night work are recurring pain points: they are often neither tracked nor charged to the client.</li>
+</ul>
+
+<h3 id="refnums">Reference figures (useful defaults and sanity checks)</h3>
+<table>
+  <tr><th>Item</th><th>Figure</th></tr>
+  <tr><td>Typical kitchen-hood visit</td><td>₡350,000 – ₡560,000 per visit (one large hood plus extractor, or a few small ones)</td></tr>
+  <tr><td>Hood pricing, early reference</td><td>₡50,000 per m² of hood</td></tr>
+  <tr><td>Tank cleaning</td><td>≈ ₡6,000 – ₡9,000 per m³</td></tr>
+  <tr><td>Pricing method</td><td>cost (crew × days × hours × rate + burden, equipment wear, travel, food, lodging, rentals, courses) + 15% cushion + 40–50% profit (higher for medical plants); 6/12-month contract discounts</td></tr>
+  <tr><td>Labour burden used in pricing</td><td>27% on top of pay (CCSS + INS). The founders suspect it should be higher (the main intermediary uses 37%).</td></tr>
+  <tr><td>Revenue for reconciliation</td><td>Dec 2023–Dec 2024: ₡15,315,418 · 2025: ₡17,267,230 · Jan–Apr 2026: ₡5,233,855 (17 / 27 / 8 jobs)</td></tr>
+</table>
+
+<h3 id="glossary">Glossary</h3>
+<table>
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>CCSS</td><td>Caja Costarricense de Seguro Social: social security. The employer registers as <em>patrono</em> and pays a monthly bill.</td></tr>
+  <tr><td>INS</td><td>Instituto Nacional de Seguros: the mandatory work-risk insurance policy.</td></tr>
+  <tr><td>Hacienda</td><td>Ministry of Finance / tax authority (tax ID, IVA, income tax, e-invoicing).</td></tr>
+  <tr><td>IVA</td><td>Impuesto al Valor Agregado (VAT), 13%.</td></tr>
+  <tr><td>Cédula / cédula jurídica</td><td>National ID number of a person / tax ID of a company.</td></tr>
+  <tr><td>SINPE</td><td>Instant bank transfer (often by mobile number).</td></tr>
+  <tr><td>OC</td><td>Orden de compra: the purchase order a corporate client issues to accept a quote.</td></tr>
+  <tr><td>Cotización</td><td>Quote (both client quotes sent and supplier quotes received).</td></tr>
+  <tr><td>Campana / ducto / extractor</td><td>Kitchen hood / duct / extractor fan.</td></tr>
+  <tr><td>Espacio confinado</td><td>Confined space (tanks, pits): special certification and safety equipment required.</td></tr>
+  <tr><td>Zona franca</td><td>Free-trade zone; industrial parks with strict contractor-access rules.</td></tr>
+  <tr><td>SICOP</td><td>Government e-procurement platform for public tenders (licitaciones).</td></tr>
+  <tr><td>MEIC / PYME</td><td>Ministry that registers small businesses (the company is a registered micro-PYME).</td></tr>
+  <tr><td>Patente</td><td>Municipal commercial licence.</td></tr>
+  <tr><td>Aguinaldo</td><td>Mandatory 13th-month (Christmas) bonus.</td></tr>
+  <tr><td>Planilla</td><td>Payroll (the CCSS payroll filing).</td></tr>
+  <tr><td>Viáticos</td><td>Travel allowances: food, lodging, transport for a job away from base.</td></tr>
+  <tr><td>Firma digital</td><td>Government-issued digital signature token, used for banking and Hacienda.</td></tr>
+  <tr><td>Por pagar / por cobrar</td><td>Payable (still owed by the company) / receivable (still owed to the company).</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="fixed">3. Fixed decisions</h2>
+<p>Francisco made these decisions. Do not reopen them without asking him.</p>
+<table>
+  <tr><th>Topic</th><th>Decision</th></tr>
+  <tr><td>Stack</td><td><strong>React + Next.js + Supabase</strong> (Postgres, Auth, Storage). One web app holds data entry, dashboards and reports; no Power BI or external BI tool. Low running cost is a goal (≈ $0–25/month). Other library choices are yours.</td></tr>
+  <tr><td>Suggested patterns</td><td>From Francisco's other Next.js + Supabase app; not mandated: schema-validate every input (e.g. Zod); <strong>Row Level Security on from the first migration</strong>; server-side routes as the path to data; develop against local Supabase; migrations live in the repo and <strong>Francisco applies them to the remote project himself</strong>.</td></tr>
+  <tr><td>Language</td><td>Spanish UI and Spanish stored values (statuses, categories, kinds). English table and column names, <code>snake_case</code>.</td></tr>
+  <tr><td>Users</td><td>The four founders and the field workers. Role-based access from day one: workers must never see salaries or company finances. Data entry must work well on a phone.</td></tr>
+  <tr><td>Scope</td><td>The whole company: sales, operations, finance, people/payroll, legal/compliance, assets.</td></tr>
+  <tr><td>Payroll</td><td>Eventually full payroll (payslips, CCSS and INS contributions, aguinaldo, vacations), not just cost estimates. Contribution rates live in a dated table, never hard-coded. Results must be checked against real CCSS filings before anyone is paid from the system. Until payroll is built, salary payments are recorded as ordinary expenses.</td></tr>
+  <tr><td>Files</td><td>The app stores structured data, not documents. The <strong>only</strong> approved upload is one file per supplier quote. Quote PDFs are generated on demand, never stored. Any new file use needs Francisco's approval.</td></tr>
+  <tr><td>Money</td><td><code>numeric(14,2)</code>, never float. Every amount has its own currency column (<code>CRC</code> or <code>USD</code>). No cross-currency conversion in derived figures: show per currency.</td></tr>
+  <tr><td>Derived values</td><td>Totals, balances and statuses that can be computed (quote totals, amount por cobrar, loan balance, purchase-need status) are <strong>never stored</strong>. Compute them in views or queries.</td></tr>
+  <tr><td>Sensitive data</td><td>No passwords, credentials, cédula numbers, bank account numbers or phone numbers in code, seed data, fixtures or docs. Columns that hold them (cédula, IBAN) are visible to founders only.</td></tr>
+  <tr><td>Data sources</td><td>There are no exports from the bank, the invoicing program or spreadsheets. Historical data, if loaded, will be extracted from the chat logs outside this repo and arrives approximate (see roadmap).</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="data">4. Data design</h2>
+
+<h3 id="conventions">Conventions</h3>
+<ul>
+  <li>Tables plural, <code>snake_case</code>. Every table also has <code>id uuid</code> primary key, <code>created_at</code>, <code>updated_at</code> (not repeated below).</li>
+  <li>Money <code>numeric(14,2)</code>; quantities <code>numeric(10,2)</code>; percentages <code>numeric(5,2)</code> or <code>numeric(6,2)</code>.</li>
+  <li>Currency columns hold <code>CRC</code> or <code>USD</code>. Where a child row has no currency column, it uses its parent's (e.g. payer lines use the expense's currency).</li>
+  <li>Fixed lists (statuses, kinds) are Spanish text values as listed. Use check constraints or enums.</li>
+  <li>Areas: <code>reference</code>, <code>legal</code>, <code>people</code>, <code>sales</code>, <code>operations</code>, <code>finance</code>, <code>assets</code>. They are a grouping for navigation only.</li>
+  <li>Rule IDs (<code>DR-</code>, <code>AR-</code>) and screen IDs (<code>S-</code>) are stable; refer to them in code comments and tests.</li>
+</ul>
+
+<!-- ---------------- REFERENCE ---------------- -->
+<h3 id="a-reference">Reference</h3>
+
+<div class="tbl">
+<h4><code>vendors</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Outside parties the company pays, gets quotes from, or borrows from (suppliers, notary, accountant, training providers, a lender).</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>name</code></td><td>text</td><td>no</td><td></td></tr>
+<tr><td><code>kind</code></td><td>text</td><td>no</td><td><code>Notaría</code>, <code>Proveedor</code>, <code>Prestamista</code>, <code>Contador</code></td></tr>
+<tr><td><code>contact_person</code></td><td>text</td><td>yes</td><td></td></tr>
+<tr><td><code>bank_account_number</code></td><td>text</td><td>yes</td><td>IBAN, for transfers. Founders only.</td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td></td></tr>
+</table>
+<p class="rel">Referenced by expenses, supplier_quotes, loans, trainings, chemicals. Outside individuals belong here, not in <code>people</code>.</p>
+</div>
+
+<div class="tbl">
+<h4><code>expense_categories</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Maintained list of expense categories.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>name</code></td><td>text</td><td>no</td><td>Unique. First value <code>Legal y constitución</code>. Others seen: salaries, CCSS, INS, fuel, tolls, chemicals, equipment, courses, taxes, subscriptions, vehicle, food.</td></tr>
+<tr><td><code>description</code></td><td>text</td><td>yes</td><td>What belongs in it.</td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<h4><code>milestones</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Hand-curated company timeline: founding, first job, first big job, hires and departures, alliances.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>milestone_date</code></td><td>date</td><td>no</td><td></td></tr>
+<tr><td><code>date_is_approximate</code></td><td>boolean</td><td>no</td><td>Default false.</td></tr>
+<tr><td><code>title</code></td><td>text</td><td>no</td><td></td></tr>
+<tr><td><code>description</code></td><td>text</td><td>yes</td><td></td></tr>
+<tr><td><code>category</code></td><td>text</td><td>no</td><td><code>Empresa</code>, <code>Trabajos</code>, <code>Personal</code>, <code>Alianzas</code></td></tr>
+<tr><td><code>person_id</code></td><td>uuid → people</td><td>yes</td><td>For hires and departures.</td></tr>
+</table>
+</div>
+
+<!-- ---------------- LEGAL ---------------- -->
+<h3 id="a-legal">Legal</h3>
+
+<div class="tbl">
+<h4><code>company</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">The company's own legal identity, for banks, government forms, invoices and the quote PDF. Exactly one row.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>legal_name</code></td><td>text</td><td>no</td><td>As registered.</td></tr>
+<tr><td><code>trade_name</code></td><td>text</td><td>yes</td><td><code>Limpieza Máxima</code></td></tr>
+<tr><td><code>legal_id</code></td><td>text</td><td>no</td><td>Cédula jurídica.</td></tr>
+<tr><td><code>registration_date</code></td><td>date</td><td>no</td><td>Inscription in the National Registry.</td></tr>
+<tr><td><code>books_authorization_number</code></td><td>text</td><td>yes</td><td>Legal books authorization.</td></tr>
+<tr><td><code>address</code></td><td>text</td><td>yes</td><td>Office address given to institutions and printed on invoices.</td></tr>
+<tr><td><code>invoice_email</code></td><td>text</td><td>yes</td><td>Mailbox suppliers must send e-invoices to.</td></tr>
+<tr><td><code>vat_cycle_start</code> <span class="badge candidate">candidate</span></td><td>date</td><td>yes</td><td>First day of the current IVA cycle (DR-025).</td></tr>
+<tr><td><code>vat_cycle_months</code> <span class="badge candidate">candidate</span></td><td>integer</td><td>no</td><td>Default 12. Length of the IVA cycle.</td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<h4><code>shareholdings</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Who owns the company, board role, and the seed money each founder agreed to put in. Current values only.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>person_id</code></td><td>uuid → people</td><td>no</td><td>Unique.</td></tr>
+<tr><td><code>board_role</code></td><td>text</td><td>no</td><td><code>Presidente</code>, <code>Secretaria</code>, <code>Tesorero</code>, <code>Fiscal</code></td></tr>
+<tr><td><code>share_percentage</code></td><td>numeric(5,2)</td><td>no</td><td>All rows total 100 (DR-001).</td></tr>
+<tr><td><code>effective_date</code></td><td>date</td><td>no</td><td></td></tr>
+<tr><td><code>seed_amount</code></td><td>numeric(14,2)</td><td>yes</td><td>Seed this founder agreed to put in. Compared with their loans (DR-014).</td></tr>
+<tr><td><code>seed_currency</code></td><td>text</td><td>yes</td><td>Required when <code>seed_amount</code> set.</td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<h4><code>company_registrations</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Each registration the company must hold with an institution, and where it stands.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>institution</code></td><td>text</td><td>no</td><td><code>Hacienda</code>, <code>CCSS</code>, <code>INS</code>, <code>Ministerio de Salud</code>, <code>Municipalidad</code>, <code>MEIC</code>, <code>BCCR</code>, <code>SICOP</code> <span class="badge candidate">candidate value</span></td></tr>
+<tr><td><code>description</code></td><td>text</td><td>no</td><td>e.g. <code>Inscripción como patrono</code>, <code>Patente comercial</code>, <code>Registro de beneficiarios finales</code></td></tr>
+<tr><td><code>status</code></td><td>text</td><td>no</td><td><code>por averiguar</code>, <code>en trámite</code>, <code>inscrito</code>, <code>no aplica</code></td></tr>
+<tr><td><code>registered_date</code></td><td>date</td><td>yes</td><td></td></tr>
+<tr><td><code>reference_number</code></td><td>text</td><td>yes</td><td>Registration or policy number.</td></tr>
+<tr><td><code>renewal_date</code></td><td>date</td><td>yes</td><td>When it must be renewed or declared again.</td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td></td></tr>
+</table>
+</div>
+
+<!-- ---------------- PEOPLE ---------------- -->
+<h3 id="a-people">People &amp; payroll</h3>
+
+<div class="tbl">
+<h4><code>people</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Every individual inside the company: founders and workers. Holds the legal identity that deeds, banks, CCSS and client access lists ask for.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>full_name</code></td><td>text</td><td>no</td><td>Legal name.</td></tr>
+<tr><td><code>id_number</code></td><td>text</td><td>yes</td><td>Cédula. Required for shareholders and insured employees (DR-002). Founders only.</td></tr>
+<tr><td><code>profession</code></td><td>text</td><td>yes</td><td></td></tr>
+<tr><td><code>marital_status</code></td><td>text</td><td>yes</td><td></td></tr>
+<tr><td><code>auth_user_id</code></td><td>uuid → auth.users</td><td>yes</td><td>Unique. The person's login, if any (AR-004).</td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<h4><code>employments</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Each person's employment terms (founders on payroll and field workers), with history. Payroll will be computed from it.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>person_id</code></td><td>uuid → people</td><td>no</td><td></td></tr>
+<tr><td><code>start_date</code></td><td>date</td><td>no</td><td>First day paid.</td></tr>
+<tr><td><code>end_date</code></td><td>date</td><td>yes</td><td>Empty while it lasts. A change of terms ends the row and starts a new one (DR-018).</td></tr>
+<tr><td><code>daily_rate</code></td><td>numeric(14,2)</td><td>no</td><td>Pay for one day. Hourly = <code>daily_rate / hours_per_day</code>.</td></tr>
+<tr><td><code>currency</code></td><td>text</td><td>no</td><td></td></tr>
+<tr><td><code>hours_per_day</code></td><td>numeric(4,2)</td><td>no</td><td>Default 8.</td></tr>
+<tr><td><code>work_days</code></td><td>text</td><td>yes</td><td>Fixed days agreed, e.g. <code>miércoles, jueves</code>.</td></tr>
+<tr><td><code>pay_frequency</code></td><td>text</td><td>no</td><td><code>mensual</code>, <code>quincenal</code></td></tr>
+<tr><td><code>ccss_insured</code></td><td>boolean</td><td>no</td><td>Registered with CCSS by the company.</td></tr>
+<tr><td><code>ins_insured</code></td><td>boolean</td><td>no</td><td>Covered by the company's INS policy.</td></tr>
+<tr><td><code>payment_method</code></td><td>text</td><td>yes</td><td><code>transferencia</code>, <code>efectivo</code></td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td></td></tr>
+</table>
+<p class="rel">At most one open employment per person; never overlapping (DR-018).</p>
+</div>
+
+<div class="tbl">
+<h4><code>time_entries</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Hours each person actually worked each day, as signed on the time sheet, including make-up hours for an absence.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>person_id</code></td><td>uuid → people</td><td>no</td><td></td></tr>
+<tr><td><code>work_date</code></td><td>date</td><td>no</td><td>Unique with <code>person_id</code>.</td></tr>
+<tr><td><code>hours</code></td><td>numeric(4,2)</td><td>no</td><td></td></tr>
+<tr><td><code>job_id</code></td><td>uuid → jobs</td><td>yes</td><td>Empty for non-job days (prospecting, cleaning equipment).</td></tr>
+<tr><td><code>is_make_up</code></td><td>boolean</td><td>no</td><td>Default false. Hours replacing an earlier absence.</td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td></td></tr>
+</table>
+<p class="rel">Time entries do not change pay (pay follows the employment). "Days owed" balances and double-day factors were explicitly deferred.</p>
+</div>
+
+<div class="tbl">
+<h4><code>trainings</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Courses each person has taken and when they expire.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>person_id</code></td><td>uuid → people</td><td>no</td><td></td></tr>
+<tr><td><code>course_name</code></td><td>text</td><td>no</td><td>Matched against <code>client_required_trainings.course_name</code>.</td></tr>
+<tr><td><code>provider_vendor_id</code></td><td>uuid → vendors</td><td>yes</td><td></td></tr>
+<tr><td><code>completed_date</code></td><td>date</td><td>no</td><td></td></tr>
+<tr><td><code>expires_on</code></td><td>date</td><td>yes</td><td>Empty = never expires. Not before <code>completed_date</code>.</td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td></td></tr>
+</table>
+<p class="rel">Matching by free-text course name is the current design. A course catalogue table is a reasonable refinement; propose it to Francisco rather than assume it.</p>
+</div>
+
+<!-- ---------------- SALES ---------------- -->
+<h3 id="a-sales">Sales</h3>
+
+<div class="tbl">
+<h4><code>clients</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Companies the company quotes for and works for, including intermediaries that subcontract it.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>name</code></td><td>text</td><td>no</td><td></td></tr>
+<tr><td><code>kind</code></td><td>text</td><td>no</td><td><code>Cliente</code>, <code>Intermediario</code></td></tr>
+<tr><td><code>contact_person</code></td><td>text</td><td>yes</td><td></td></tr>
+<tr><td><code>email</code></td><td>text</td><td>yes</td><td>Where quotes and invoices go.</td></tr>
+<tr><td><code>phone</code></td><td>text</td><td>yes</td><td></td></tr>
+<tr><td><code>legal_name</code> <span class="badge candidate">candidate</span></td><td>text</td><td>yes</td><td>Razón social when it differs from <code>name</code>; needed by the invoicing program.</td></tr>
+<tr><td><code>legal_id</code> <span class="badge candidate">candidate</span></td><td>text</td><td>yes</td><td>Cédula jurídica (or cédula of a private client).</td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td></td></tr>
+</table>
+<p class="rel">Referenced by quotes (<code>client_id</code>, <code>end_client_id</code>), jobs, client_invoices, client_required_trainings. Private one-off customers are clients too.</p>
+</div>
+
+<div class="tbl">
+<h4><code>competitors</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Other companies offering the same services.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>name</code></td><td>text</td><td>no</td><td></td></tr>
+<tr><td><code>services_offered</code></td><td>text</td><td>yes</td><td></td></tr>
+<tr><td><code>url</code></td><td>text</td><td>yes</td><td></td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td></td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<h4><code>quotes</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Quotes sent to clients. The app generates the PDF from them (AR-005).</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>quote_number</code></td><td>text</td><td>no</td><td>Unique, auto-assigned (DR-016).</td></tr>
+<tr><td><code>client_id</code></td><td>uuid → clients</td><td>no</td><td>Who receives the quote and is billed.</td></tr>
+<tr><td><code>end_client_id</code></td><td>uuid → clients</td><td>yes</td><td>Whose site, when <code>client_id</code> is an intermediary (DR-017).</td></tr>
+<tr><td><code>contact_name</code></td><td>text</td><td>yes</td><td>Addressee.</td></tr>
+<tr><td><code>quote_date</code></td><td>date</td><td>no</td><td></td></tr>
+<tr><td><code>valid_until</code></td><td>date</td><td>yes</td><td>Typically 30 natural days.</td></tr>
+<tr><td><code>currency</code></td><td>text</td><td>no</td><td>For all items.</td></tr>
+<tr><td><code>vat_rate</code></td><td>numeric(5,2)</td><td>no</td><td>Percent. Default 13.</td></tr>
+<tr><td><code>status</code></td><td>text</td><td>no</td><td><code>borrador</code>, <code>enviada</code>, <code>aceptada</code>, <code>rechazada</code>, <code>reemplazada</code></td></tr>
+<tr><td><code>description</code></td><td>text</td><td>yes</td><td>Short summary of the service.</td></tr>
+<tr><td><code>terms</code></td><td>text</td><td>yes</td><td>Conditions printed on the quote (payment terms, credit, exclusions, validity, the work procedure).</td></tr>
+<tr><td><code>follow_up_date</code></td><td>date</td><td>yes</td><td>While <code>borrador</code>: date it must be sent by. Once <code>enviada</code>: when to contact the client again.</td></tr>
+<tr><td><code>replaces_quote_id</code> <span class="badge candidate">candidate</span></td><td>uuid → quotes</td><td>yes</td><td>The earlier quote this one revises; that one becomes <code>reemplazada</code>. Same client and end client.</td></tr>
+</table>
+<p class="rel">Has quote_items (totals derived, DR-015) and one optional quote_estimate. Accepted quotes produce jobs (planned visits are jobs with status <code>programado</code>). Purchase orders are deliberately not recorded (yet; see section 7). Two alternative quotes sent together are two unlinked quotes.</p>
+</div>
+
+<div class="tbl">
+<h4><code>quote_items</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Lines of a client quote.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>quote_id</code></td><td>uuid → quotes</td><td>no</td><td></td></tr>
+<tr><td><code>line_number</code></td><td>integer</td><td>no</td><td>Order on the document.</td></tr>
+<tr><td><code>description</code></td><td>text</td><td>no</td><td></td></tr>
+<tr><td><code>quantity</code></td><td>numeric(10,2)</td><td>no</td><td>Default 1.</td></tr>
+<tr><td><code>unit</code></td><td>text</td><td>yes</td><td>e.g. <code>campana</code>, <code>servicio</code>, <code>m³</code>, <code>visita</code></td></tr>
+<tr><td><code>unit_price</code></td><td>numeric(14,2)</td><td>no</td><td>Before IVA. <strong>Negative on a discount line.</strong></td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<h4><code>client_invoices</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">E-invoices issued to clients from the external invoicing program, so the app knows what is invoiced and when it is due.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>invoice_number</code></td><td>text</td><td>no</td><td>Unique. Number/key from the invoicing program.</td></tr>
+<tr><td><code>client_id</code></td><td>uuid → clients</td><td>no</td><td>Who is billed.</td></tr>
+<tr><td><code>issue_date</code></td><td>date</td><td>no</td><td></td></tr>
+<tr><td><code>amount</code></td><td>numeric(14,2)</td><td>no</td><td>Total, IVA included.</td></tr>
+<tr><td><code>vat_amount</code> <span class="badge candidate">candidate</span></td><td>numeric(14,2)</td><td>yes</td><td>IVA included in <code>amount</code>; counts as IVA charged (DR-025).</td></tr>
+<tr><td><code>currency</code></td><td>text</td><td>no</td><td></td></tr>
+<tr><td><code>due_date</code></td><td>date</td><td>yes</td><td>Issue date + credit agreed (e.g. 30 days).</td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td>e.g. <code>adelanto</code>.</td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<h4><code>client_invoice_jobs</code><span class="badge candidate">candidate</span></h4>
+<p class="purpose">Which jobs an invoice covers and how much of it is for each: one invoice can cover several visits, and one job can have a deposit invoice and a final one.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>client_invoice_id</code></td><td>uuid → client_invoices</td><td>no</td><td></td></tr>
+<tr><td><code>job_id</code></td><td>uuid → jobs</td><td>no</td><td>Unique with invoice. Job's client = invoice's client.</td></tr>
+<tr><td><code>amount</code></td><td>numeric(14,2)</td><td>no</td><td>Lines add up to the invoice amount (DR-024).</td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<h4><code>pricing_settings</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Company defaults for estimating a job's cost and price. Exactly one row, editable by founders.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>labor_burden_pct</code></td><td>numeric(6,2)</td><td>no</td><td>CCSS + INS on top of pay, % of pay (currently 27).</td></tr>
+<tr><td><code>hourly_labor_cost</code></td><td>numeric(14,2)</td><td>no</td><td>Default worker-hour cost before burden.</td></tr>
+<tr><td><code>equipment_wear_per_day</code></td><td>numeric(14,2)</td><td>no</td><td>Machine and vehicle wear per working day.</td></tr>
+<tr><td><code>profit_pct</code></td><td>numeric(6,2)</td><td>no</td><td>Default 50.</td></tr>
+<tr><td><code>cushion_pct</code></td><td>numeric(6,2)</td><td>no</td><td>Default 15.</td></tr>
+<tr><td><code>discount_6_months_pct</code></td><td>numeric(6,2)</td><td>no</td><td>6-month contract discount.</td></tr>
+<tr><td><code>discount_12_months_pct</code></td><td>numeric(6,2)</td><td>no</td><td>12-month contract discount.</td></tr>
+<tr><td><code>currency</code></td><td>text</td><td>no</td><td><code>CRC</code>.</td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<h4><code>quote_estimates</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">The cost and suggested price worked out for a quote, kept so estimate can later be compared with actual cost.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>quote_id</code></td><td>uuid → quotes</td><td>no</td><td>Unique: one estimate per quote.</td></tr>
+<tr><td><code>crew_size</code></td><td>integer</td><td>no</td><td>People on site.</td></tr>
+<tr><td><code>days</code></td><td>numeric(6,2)</td><td>no</td><td>Working days on site.</td></tr>
+<tr><td><code>hours_per_day</code></td><td>numeric(4,2)</td><td>no</td><td>Default 8.</td></tr>
+<tr><td><code>hourly_labor_cost</code></td><td>numeric(14,2)</td><td>no</td><td rowspan="5">Copied from <code>pricing_settings</code> at creation; editable per estimate.</td></tr>
+<tr><td><code>labor_burden_pct</code></td><td>numeric(6,2)</td><td>no</td></tr>
+<tr><td><code>equipment_wear_per_day</code></td><td>numeric(14,2)</td><td>no</td></tr>
+<tr><td><code>profit_pct</code></td><td>numeric(6,2)</td><td>no</td></tr>
+<tr><td><code>cushion_pct</code></td><td>numeric(6,2)</td><td>no</td></tr>
+<tr><td><code>contract_discount_pct</code></td><td>numeric(6,2)</td><td>no</td><td>Default 0.</td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td></td></tr>
+</table>
+<p class="rel">Currency is the quote's. Computed by DR-022.</p>
+</div>
+
+<div class="tbl">
+<h4><code>quote_estimate_costs</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Other costs in an estimate.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>quote_estimate_id</code></td><td>uuid → quote_estimates</td><td>no</td><td></td></tr>
+<tr><td><code>kind</code></td><td>text</td><td>no</td><td><code>combustible</code>, <code>peajes</code>, <code>hospedaje</code>, <code>alimentación</code>, <code>químicos y materiales</code>, <code>alquiler de equipo</code>, <code>cursos</code>, <code>otros</code></td></tr>
+<tr><td><code>description</code></td><td>text</td><td>yes</td><td></td></tr>
+<tr><td><code>quantity</code></td><td>numeric(10,2)</td><td>no</td><td>Default 1.</td></tr>
+<tr><td><code>unit_cost</code></td><td>numeric(14,2)</td><td>no</td><td>Quote's currency.</td></tr>
+</table>
+</div>
+
+<!-- ---------------- OPERATIONS ---------------- -->
+<h3 id="a-operations">Operations</h3>
+
+<div class="tbl">
+<h4><code>jobs</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Each field job done or planned at a client's site: for whom, under which quote, which days, and what it charges. Each visit of a recurring contract is its own job.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>quote_id</code></td><td>uuid → quotes</td><td>yes</td><td>The accepted quote it fulfils; one quote can cover many visits.</td></tr>
+<tr><td><code>client_id</code></td><td>uuid → clients</td><td>no</td><td>Who is billed (DR-019).</td></tr>
+<tr><td><code>end_client_id</code></td><td>uuid → clients</td><td>yes</td><td>Whose site, when the client is an intermediary.</td></tr>
+<tr><td><code>start_date</code></td><td>date</td><td>no</td><td></td></tr>
+<tr><td><code>end_date</code></td><td>date</td><td>yes</td><td>For multi-day jobs.</td></tr>
+<tr><td><code>start_time</code> <span class="badge candidate">candidate</span></td><td>time</td><td>yes</td><td>Crew start time; night jobs start in the evening.</td></tr>
+<tr><td><code>status</code></td><td>text</td><td>no</td><td><code>programado</code>, <code>realizado</code>, <code>cancelado</code></td></tr>
+<tr><td><code>amount</code></td><td>numeric(14,2)</td><td>yes</td><td>What the client is charged, IVA included. Required once agreed. Zero for a free return visit.</td></tr>
+<tr><td><code>currency</code></td><td>text</td><td>yes</td><td>Required when <code>amount</code> set.</td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td></td></tr>
+</table>
+<p class="rel">Has job_workers, client_payments; referenced by expenses.job_id, time_entries.job_id, client_invoice_jobs, client_required_trainings.job_id.</p>
+</div>
+
+<div class="tbl">
+<h4><code>job_workers</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Who worked on each job: workers, founders, day hires.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>job_id</code></td><td>uuid → jobs</td><td>no</td><td></td></tr>
+<tr><td><code>person_id</code></td><td>uuid → people</td><td>no</td><td>Unique with <code>job_id</code>.</td></tr>
+<tr><td><code>on_client_list</code> <span class="badge candidate">candidate</span></td><td>boolean</td><td>no</td><td>Default false. True once the person has been sent and included on the client's access list / work permit for this job.</td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<h4><code>client_required_trainings</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Courses a client requires of everyone entering its site, or of everyone on one particular job there, so the app can warn who may go (AR-009).</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>client_id</code></td><td>uuid → clients</td><td>no</td><td>The site's client (end client when through an intermediary).</td></tr>
+<tr><td><code>course_name</code></td><td>text</td><td>no</td><td>Matched against <code>trainings.course_name</code>.</td></tr>
+<tr><td><code>job_id</code> <span class="badge candidate">candidate</span></td><td>uuid → jobs</td><td>yes</td><td>Set when required only for this job (e.g. confined spaces).</td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td>e.g. where to take it.</td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<h4><code>chemicals</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Chemicals the company uses and whether each has what a client's work permit requires.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>name</code></td><td>text</td><td>no</td><td></td></tr>
+<tr><td><code>vendor_id</code></td><td>uuid → vendors</td><td>yes</td><td></td></tr>
+<tr><td><code>has_data_sheet</code></td><td>boolean</td><td>no</td><td>Default false. MSDS available (no file stored).</td></tr>
+<tr><td><code>health_permit</code></td><td>boolean</td><td>no</td><td>Default false. Registered with the Ministerio de Salud.</td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td>e.g. dilution.</td></tr>
+</table>
+</div>
+
+<div class="tbl">
+<h4><code>supplier_quotes</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Quotes received from suppliers (equipment, rentals, ambulance, courses, chemicals).</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>vendor_id</code></td><td>uuid → vendors</td><td>no</td><td>A marketplace seller is a <code>Proveedor</code>.</td></tr>
+<tr><td><code>currency</code></td><td>text</td><td>no</td><td>For all items.</td></tr>
+<tr><td><code>prices_include_vat</code></td><td>boolean</td><td>no</td><td>Default true; false when quoted "+ IVA".</td></tr>
+<tr><td><code>quote_date</code></td><td>date</td><td>no</td><td></td></tr>
+<tr><td><code>valid_until</code> <span class="badge candidate">candidate</span></td><td>date</td><td>yes</td><td>Last day the price holds.</td></tr>
+<tr><td><code>received_by_person_id</code></td><td>uuid → people</td><td>yes</td><td></td></tr>
+<tr><td><code>status</code></td><td>text</td><td>no</td><td><code>recibida</code>, <code>aceptada</code>, <code>descartada</code></td></tr>
+<tr><td><code>source_url</code></td><td>text</td><td>yes</td><td>For a listing.</td></tr>
+<tr><td><code>file_path</code></td><td>text</td><td>yes</td><td>One optional file in Storage. The only file upload in the app (AR-003).</td></tr>
+</table>
+<p class="rel">Total = sum of items' quantity × unit_price.</p>
+</div>
+
+<div class="tbl">
+<h4><code>supplier_quote_items</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Each priced item of a supplier quote, so quotes for the same need can be compared.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>supplier_quote_id</code></td><td>uuid → supplier_quotes</td><td>no</td><td></td></tr>
+<tr><td><code>description</code></td><td>text</td><td>no</td><td>Alternative prices (cash vs instalments) are separate items.</td></tr>
+<tr><td><code>quantity</code></td><td>numeric(10,2)</td><td>no</td><td>Default 1.</td></tr>
+<tr><td><code>unit_price</code></td><td>numeric(14,2)</td><td>yes</td><td>Quote's currency.</td></tr>
+<tr><td><code>purchase_need_id</code></td><td>uuid → purchase_needs</td><td>yes</td><td>The need it answers.</td></tr>
+</table>
+</div>
+
+<!-- ---------------- FINANCE ---------------- -->
+<h3 id="a-finance">Finance</h3>
+
+<div class="tbl">
+<h4><code>bank_accounts</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">The company's bank accounts (one CRC, one USD today).</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>bank_name</code></td><td>text</td><td>no</td><td>e.g. <code>BAC</code></td></tr>
+<tr><td><code>currency</code></td><td>text</td><td>no</td><td></td></tr>
+<tr><td><code>label</code></td><td>text</td><td>no</td><td>e.g. <code>BAC colones</code></td></tr>
+<tr><td><code>account_number</code></td><td>text</td><td>yes</td><td>IBAN. Founders only.</td></tr>
+<tr><td><code>opened_date</code></td><td>date</td><td>yes</td><td></td></tr>
+<tr><td><code>is_active</code></td><td>boolean</td><td>no</td><td>Default true.</td></tr>
+</table>
+<p class="rel">No derived bank balance: the bank shows it. Registered signers are not tracked.</p>
+</div>
+
+<div class="tbl">
+<h4><code>expenses</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Every amount the company spends, one row per receipt or bill, recorded before or after it is paid (unpaid = accounts payable).</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>expense_date</code></td><td>date</td><td>no</td><td>Date of the bill, not of payment.</td></tr>
+<tr><td><code>due_date</code></td><td>date</td><td>yes</td><td></td></tr>
+<tr><td><code>invoice_number</code></td><td>text</td><td>yes</td><td>E-receipt number/key.</td></tr>
+<tr><td><code>description</code></td><td>text</td><td>no</td><td></td></tr>
+<tr><td><code>amount</code></td><td>numeric(14,2)</td><td>no</td><td>Receipt total.</td></tr>
+<tr><td><code>currency</code></td><td>text</td><td>no</td><td></td></tr>
+<tr><td><code>category_id</code></td><td>uuid → expense_categories</td><td>no</td><td></td></tr>
+<tr><td><code>vendor_id</code></td><td>uuid → vendors</td><td>yes</td><td></td></tr>
+<tr><td><code>purchase_need_id</code></td><td>uuid → purchase_needs</td><td>yes</td><td>The need it fulfilled (DR-010).</td></tr>
+<tr><td><code>covers_until</code> <span class="badge candidate">candidate</span></td><td>date</td><td>yes</td><td>For subscriptions, licences and policies: last day covered (AR-008).</td></tr>
+<tr><td><code>job_id</code></td><td>uuid → jobs</td><td>yes</td><td>The job this cost was for (materials, fuel, courses, rentals).</td></tr>
+<tr><td><code>vat_amount</code> <span class="badge candidate">candidate</span></td><td>numeric(14,2)</td><td>yes</td><td>IVA included in <code>amount</code>; counts as IVA paid (DR-025).</td></tr>
+</table>
+<p class="rel">Has expense_payers; while they total less than the amount, the rest is "por pagar" (DR-012). Salaries are recorded here until payroll exists.</p>
+</div>
+
+<div class="tbl">
+<h4><code>expense_payers</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Who paid each expense, how much, when, and whether with company money or their own.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>expense_id</code></td><td>uuid → expenses</td><td>no</td><td></td></tr>
+<tr><td><code>person_id</code></td><td>uuid → people</td><td>yes</td><td>Required when <code>personal</code>; optional handler when <code>empresa</code>.</td></tr>
+<tr><td><code>amount</code></td><td>numeric(14,2)</td><td>no</td><td>Expense's currency. Lines ≤ expense amount (DR-003).</td></tr>
+<tr><td><code>payment_date</code></td><td>date</td><td>no</td><td></td></tr>
+<tr><td><code>funding_source</code></td><td>text</td><td>no</td><td><code>empresa</code>, <code>personal</code></td></tr>
+<tr><td><code>bank_account_id</code></td><td>uuid → bank_accounts</td><td>yes</td><td>Only for <code>empresa</code> (DR-011).</td></tr>
+</table>
+<p class="rel">A <code>personal</code> line creates exactly one loan (DR-004).</p>
+</div>
+
+<div class="tbl">
+<h4><code>loans</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Everything the company owes someone and pays down: expenses a person paid from their own money ("fronted expenses"), cash a founder deposited, and money borrowed from outsiders.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>lender_person_id</code></td><td>uuid → people</td><td>yes</td><td>Exactly one lender column set (DR-005).</td></tr>
+<tr><td><code>lender_vendor_id</code></td><td>uuid → vendors</td><td>yes</td><td></td></tr>
+<tr><td><code>principal</code></td><td>numeric(14,2)</td><td>no</td><td></td></tr>
+<tr><td><code>currency</code></td><td>text</td><td>no</td><td>Payments are in this currency.</td></tr>
+<tr><td><code>start_date</code></td><td>date</td><td>no</td><td>Payer line's date, or the day money arrived.</td></tr>
+<tr><td><code>annual_interest_rate</code></td><td>numeric(6,3)</td><td>yes</td><td>% per year, simple, on remaining principal (DR-006). Empty for fronted expenses.</td></tr>
+<tr><td><code>installment_amount</code></td><td>numeric(14,2)</td><td>yes</td><td></td></tr>
+<tr><td><code>installment_frequency</code></td><td>text</td><td>yes</td><td>e.g. <code>mensual</code>.</td></tr>
+<tr><td><code>terms</code></td><td>text</td><td>yes</td><td>Anything else agreed (e.g. the minutes approving it).</td></tr>
+<tr><td><code>expense_payer_id</code></td><td>uuid → expense_payers</td><td>yes</td><td>Unique. Set for a fronted expense; the only thing distinguishing the two kinds.</td></tr>
+</table>
+<p class="rel">No payment schedule is generated.</p>
+</div>
+
+<div class="tbl">
+<h4><code>loan_payments</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Each repayment of a loan, in cash or by converting part of it to share capital.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>loan_id</code></td><td>uuid → loans</td><td>no</td><td></td></tr>
+<tr><td><code>payment_date</code></td><td>date</td><td>no</td><td></td></tr>
+<tr><td><code>amount</code></td><td>numeric(14,2)</td><td>no</td><td>= principal_amount + interest_amount.</td></tr>
+<tr><td><code>principal_amount</code></td><td>numeric(14,2)</td><td>no</td><td></td></tr>
+<tr><td><code>interest_amount</code></td><td>numeric(14,2)</td><td>no</td><td>Zero for fronted expenses.</td></tr>
+<tr><td><code>kind</code></td><td>text</td><td>no</td><td><code>pago</code>, <code>aporte de capital</code> (DR-008)</td></tr>
+<tr><td><code>recorded_by_person_id</code></td><td>uuid → people</td><td>no</td><td>To know if the lender recorded it (AR-001).</td></tr>
+<tr><td><code>confirmed_at</code></td><td>timestamptz</td><td>yes</td><td>Empty = "por confirmar". Set immediately when the lender records it or the lender is a vendor.</td></tr>
+</table>
+<p class="rel">A lump-sum repayment is stored as one row per loan it covers (DR-007). A founder repaying another founder on the company's behalf = a repayment plus a new loan.</p>
+</div>
+
+<div class="tbl">
+<h4><code>client_payments</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Every amount a client pays (deposit or payment) and where the money went.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>job_id</code></td><td>uuid → jobs</td><td>no</td><td>A deposit is recorded against the <code>programado</code> job.</td></tr>
+<tr><td><code>payment_date</code></td><td>date</td><td>no</td><td></td></tr>
+<tr><td><code>amount</code></td><td>numeric(14,2)</td><td>no</td><td>Job's currency.</td></tr>
+<tr><td><code>kind</code></td><td>text</td><td>no</td><td><code>adelanto</code>, <code>pago</code></td></tr>
+<tr><td><code>method</code></td><td>text</td><td>no</td><td><code>transferencia</code>, <code>SINPE</code>, <code>efectivo</code></td></tr>
+<tr><td><code>bank_account_id</code></td><td>uuid → bank_accounts</td><td>yes</td><td>Empty for cash (DR-021).</td></tr>
+<tr><td><code>received_by_person_id</code></td><td>uuid → people</td><td>yes</td><td>Required for cash.</td></tr>
+<tr><td><code>notes</code></td><td>text</td><td>yes</td><td>e.g. receipt given.</td></tr>
+</table>
+<p class="rel">No cash-box balance is kept. An intermediary's payment covering several jobs is split into one row per job.</p>
+</div>
+
+<!-- ---------------- ASSETS ---------------- -->
+<h3 id="a-assets">Assets</h3>
+
+<div class="tbl">
+<h4><code>purchase_needs</code><span class="badge confirmed">confirmed</span></h4>
+<p class="purpose">Equipment and supplies to buy, from idea to purchase.</p>
+<table>
+<tr><th>Column</th><th>Type</th><th>Null</th><th>Notes</th></tr>
+<tr><td><code>item</code></td><td>text</td><td>no</td><td>e.g. <code>Escalera</code></td></tr>
+<tr><td><code>specifications</code></td><td>text</td><td>yes</td><td>e.g. <code>Tipo A, 8 peldaños, fibra de vidrio</code></td></tr>
+<tr><td><code>quantity</code></td><td>numeric(10,2)</td><td>no</td><td>Default 1.</td></tr>
+<tr><td><code>estimated_price</code></td><td>numeric(14,2)</td><td>yes</td><td>Per unit, before quotes.</td></tr>
+<tr><td><code>currency</code></td><td>text</td><td>yes</td><td>Required with estimated_price.</td></tr>
+<tr><td><code>person_in_charge_id</code></td><td>uuid → people</td><td>yes</td><td></td></tr>
+<tr><td><code>discarded</code></td><td>boolean</td><td>no</td><td>Default false. Only stored part of status (DR-010).</td></tr>
+</table>
+<p class="rel">There is no equipment register after purchase yet (see section 7).</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="rules">5. Business rules</h2>
+<p>These must hold whatever screen is used. Enforce them in the database (constraints, triggers, views) where practical, otherwise on the server. Write tests named after the rule IDs.</p>
+
+<h3 id="data-rules">Data rules</h3>
+
+<dl class="rule"><dt>DR-001 — Shares total 100% <span class="badge confirmed">confirmed</span></dt><dd>Sum of <code>shareholdings.share_percentage</code> = 100.</dd></dl>
+<dl class="rule"><dt>DR-002 — Who must have a cédula <span class="badge confirmed">confirmed</span></dt><dd>A person with a shareholding, or with an employment where <code>ccss_insured</code> or <code>ins_insured</code> is true, must have <code>id_number</code>. Optional for anyone else.</dd></dl>
+<dl class="rule"><dt>DR-003 — Payer lines never exceed the expense <span class="badge confirmed">confirmed</span></dt><dd>Sum of an expense's payer line amounts ≤ the expense amount.</dd></dl>
+<dl class="rule"><dt>DR-004 — A personally funded line is a loan <span class="badge confirmed">confirmed</span></dt><dd>A payer line with <code>funding_source = personal</code> must name a person and creates exactly one loan: lender = that person, principal = line amount, currency = expense's, start = line's <code>payment_date</code>, no interest, no installments, <code>expense_payer_id</code> = the line. An <code>empresa</code> line creates no loan. Editing or deleting the line must keep the loan in sync.</dd></dl>
+<dl class="rule"><dt>DR-005 — One lender per loan <span class="badge confirmed">confirmed</span></dt><dd>Exactly one of <code>lender_person_id</code>, <code>lender_vendor_id</code> is set.</dd></dl>
+<dl class="rule"><dt>DR-006 — Loan balance and status are derived <span class="badge candidate">candidate</span></dt><dd>Simple interest: each day, remaining principal × <code>annual_interest_rate</code> / 100 / 365 accrues. Interest due = accrued − <code>interest_amount</code> of confirmed payments. Remaining principal = principal − <code>principal_amount</code> of confirmed payments. Balance = remaining principal + interest due. When recording a payment, the app proposes interest due first and the rest as principal (editable). Status (pending / repaid / converted to capital) is derived from balance and payment kinds, never stored. Unconfirmed payments don't count. No rate = zero interest.</dd></dl>
+<dl class="rule"><dt>DR-007 — Lump sums go to the oldest loan first <span class="badge candidate">candidate</span></dt><dd>A repayment to a lender not aimed at one loan is spread across that lender's open fronted-expense loans by <code>start_date</code>, oldest first, one payment row per loan touched.</dd></dl>
+<dl class="rule"><dt>DR-008 — Only shareholders convert to capital <span class="badge candidate">candidate</span></dt><dd>A payment of kind <code>aporte de capital</code> is allowed only when the lender is a person with a shareholding. May cover part of the balance. Has no interest part.</dd></dl>
+<dl class="rule"><dt>DR-009 — Every amount has a currency <span class="badge confirmed">confirmed</span></dt><dd>Every amount is stored with <code>CRC</code> or <code>USD</code> in a separate column. Payer lines use the expense's currency, loan payments the loan's, client payments the job's, estimate costs the quote's, invoice lines the invoice's.</dd></dl>
+<dl class="rule"><dt>DR-010 — Purchase need status is derived <span class="badge confirmed">confirmed</span></dt><dd><code>descartado</code> if <code>discarded</code>; else <code>comprado</code> if an expense points to it; else <code>cotizado</code> if a supplier quote item points to it; else <code>por cotizar</code>.</dd></dl>
+<dl class="rule"><dt>DR-011 — Only company-funded lines name a bank account <span class="badge confirmed">confirmed</span></dt><dd><code>expense_payers.bank_account_id</code> only when <code>funding_source = empresa</code> (optional even then).</dd></dl>
+<dl class="rule"><dt>DR-012 — Amount por pagar is derived <span class="badge confirmed">confirmed</span></dt><dd>Por pagar = expense amount − sum of payer lines. Paid when zero; overdue when &gt; 0 and <code>due_date</code> &lt; today. An expense is recorded once its amount is known.</dd></dl>
+<dl class="rule"><dt>DR-013 — Money a founder puts in is a loan <span class="badge confirmed">confirmed</span></dt><dd>Every amount a founder puts in (fronted expense or cash deposit) is a loan with that founder as lender. It becomes capital only through an <code>aporte de capital</code> payment the founder confirms. A founder's salary handed back to the company is also a cash loan.</dd></dl>
+<dl class="rule"><dt>DR-014 — Seed progress is derived <span class="badge confirmed">confirmed</span></dt><dd>For a shareholder with <code>seed_amount</code>: put in = sum of principal of loans where they are lender, in the seed's currency (other currency shown separately, not converted). Remaining = seed − put in, never below zero.</dd></dl>
+<dl class="rule"><dt>DR-015 — Quote totals are derived <span class="badge confirmed">confirmed</span></dt><dd>Subtotal = Σ quantity × unit_price (discount lines are negative). IVA = subtotal × <code>vat_rate</code>/100. Total = subtotal + IVA.</dd></dl>
+<dl class="rule"><dt>DR-016 — Quote numbers are sequential <span class="badge confirmed">confirmed</span></dt><dd>Each new quote gets the next number in one company-wide sequence at creation; never reused or changed, even if rejected. (Recent quotes are numbered like <code>CT-26-12</code>: prefix, 2-digit year, sequence. Confirm the format with Francisco.)</dd></dl>
+<dl class="rule"><dt>DR-017 — End client is a different client <span class="badge confirmed">confirmed</span></dt><dd><code>end_client_id</code>, when set, is a client of kind <code>Cliente</code>, differs from <code>client_id</code>, and is set only when <code>client_id</code> is an <code>Intermediario</code>.</dd></dl>
+<dl class="rule"><dt>DR-018 — One open employment per person <span class="badge confirmed">confirmed</span></dt><dd>At most one employment without <code>end_date</code>; employments never overlap. A change of pay, days or frequency ends the current row the day before and starts a new one.</dd></dl>
+<dl class="rule"><dt>DR-019 — A job's client is its quote's client <span class="badge candidate">candidate</span></dt><dd>With a <code>quote_id</code>, the job's <code>client_id</code> and <code>end_client_id</code> equal the quote's. Without one, they are entered and DR-017 applies.</dd></dl>
+<dl class="rule"><dt>DR-020 — Amount por cobrar is derived <span class="badge confirmed">confirmed</span></dt><dd>Por cobrar = job <code>amount</code> − sum of its client payments. Paid when zero. No amount = nothing to collect yet.</dd></dl>
+<dl class="rule"><dt>DR-021 — Cash names who holds it <span class="badge candidate">candidate</span></dt><dd>A client payment with <code>method = efectivo</code> must have <code>received_by_person_id</code> and no <code>bank_account_id</code>. Other methods may name the account.</dd></dl>
+<dl class="rule"><dt>DR-022 — Estimate cost and suggested price <span class="badge confirmed">confirmed</span></dt><dd>Labour = crew_size × days × hours_per_day × hourly_labor_cost × (1 + labor_burden_pct/100). Equipment = days × equipment_wear_per_day. Cost = labour + equipment + Σ(quantity × unit_cost) of its costs. Suggested price before IVA = cost × (1 + cushion_pct/100) × (1 + profit_pct/100) × (1 − contract_discount_pct/100). Shown beside the quote subtotal.</dd></dl>
+<dl class="rule"><dt>DR-023 — Company absorbs the worker's CCSS share <span class="badge confirmed">confirmed</span></dt><dd>The worker's CCSS share is paid by the company, not deducted. Net pay = agreed pay.</dd></dl>
+<dl class="rule"><dt>DR-024 — Invoice lines add up <span class="badge candidate">candidate</span></dt><dd>An invoice's <code>client_invoice_jobs.amount</code> values sum to its <code>amount</code>; each job has the invoice's client. A job is "facturado" when its invoice lines sum to its <code>amount</code> (derived).</dd></dl>
+<dl class="rule"><dt>DR-025 — IVA to set aside is derived <span class="badge candidate">candidate</span></dt><dd>For any period: IVA charged = Σ <code>client_invoices.vat_amount</code> by issue_date; IVA paid = Σ <code>expenses.vat_amount</code> by expense_date; to set aside = charged − paid, per currency. Shown per calendar month and for the current cycle (<code>vat_cycle_start</code> → today), with cycle end (start + <code>vat_cycle_months</code>) and months left. Missing <code>vat_amount</code> counts as zero and is listed as missing. A planning aid, not the tax return. <em>Note:</em> the company now pays IVA monthly through the accountant. Confirm with Francisco how the "cycle" should work before building it.</dd></dl>
+<dl class="rule"><dt>DR-026 — A job's actual result <span class="badge candidate">candidate, awaiting Francisco</span></dt><dd>Net price = amount − its IVA (amount × rate / (100 + rate), quote's <code>vat_rate</code> or 13). Direct costs = Σ expenses with that <code>job_id</code>, each less its <code>vat_amount</code> when known. Labour = Σ over its time entries of hours × hourly rate of the employment open on <code>work_date</code> × (1 + labor_burden_pct/100); no employment = zero. Result = net price − direct costs − labour, per currency.</dd></dl>
+<dl class="rule"><dt>DR-027 — Monthly income and expenses <span class="badge candidate">candidate, awaiting Francisco</span></dt><dd>Per calendar month and currency: income = net price (DR-026) of <code>realizado</code> jobs whose end_date (else start_date) falls in it; expenses = expenses by expense_date, each less vat_amount when known, grouped by category; result = income − expenses. Loans received, loan payments and capital contributions are shown apart, as neither income nor expense.</dd></dl>
+
+<h3 id="roles">Roles</h3>
+<table>
+<tr><th>Role</th><th>Who</th><th>Access</th></tr>
+<tr><td><code>founder</code></td><td>The four founders, all equal.</td><td>Everything, including each other's legal data and all finances.</td></tr>
+<tr><td><code>worker</code></td><td>Field workers.</td><td>Nothing designed yet. Access is granted as needs appear (likely their own hours, jobs and trainings). Never salaries of others or company finances.</td></tr>
+</table>
+
+<h3 id="app-rules">App rules</h3>
+<dl class="rule"><dt>AR-001 — The lender confirms payments against their loan <span class="badge candidate">candidate</span></dt><dd>A loan payment recorded by someone other than the lender is "por confirmar" and doesn't reduce the balance until the lender confirms. Recorded by the lender: effective at once. Lender is a vendor (no login): effective when recorded.</dd></dl>
+<dl class="rule"><dt>AR-002 — Anyone proposes a capital conversion; the lender approves <span class="badge candidate">candidate</span></dt><dd>Any founder can mark a fronted expense or part of a loan as <code>aporte de capital</code>; it takes effect only when the lender confirms (AR-001).</dd></dl>
+<dl class="rule"><dt>AR-003 — Files only where approved <span class="badge confirmed">confirmed</span></dt><dd>The only upload is one file per supplier quote. Any new case needs Francisco's approval.</dd></dl>
+<dl class="rule"><dt>AR-004 — Every login belongs to one person <span class="badge confirmed">confirmed</span></dt><dd>A login links to exactly one <code>people</code> row; a person may have no login. Every "who paid / recorded / confirmed / received" points to <code>people</code>.</dd></dl>
+<dl class="rule"><dt>AR-005 — The app generates quote PDFs <span class="badge confirmed">confirmed</span></dt><dd>On demand, from the stored quote and items, on company letterhead (legal and trade names, cédula jurídica, address), with items, subtotal, IVA, total and terms/procedure. Not stored.</dd></dl>
+<dl class="rule"><dt>AR-006 — Training expiry warnings <span class="badge candidate">candidate</span></dt><dd>Warn founders when a training expires in 60 days, and again at 30.</dd></dl>
+<dl class="rule"><dt>AR-007 — Worker access is granted, not built <span class="badge confirmed">confirmed</span></dt><dd>Because every personal record points to <code>people</code>, giving workers access to their own records is a permission (RLS) change, not a schema change. Design RLS with this in mind from the start.</dd></dl>
+<dl class="rule"><dt>AR-008 — Paid periods running out <span class="badge candidate">candidate</span></dt><dd>Warn founders when an expense's <code>covers_until</code> is 30 days away and on the day, unless a later expense for the same vendor and category covers a later date.</dd></dl>
+<dl class="rule"><dt>AR-009 — Who may go to a client's site <span class="badge confirmed">confirmed</span></dt><dd>On a job, warn (do not block) for each assigned person who lacks a training matching a course the site's client (end client if any) requires for every job, or one required for this job only, or whose training expires before the job's <code>start_date</code>.</dd></dl>
+
+<!-- ============================================================ -->
+<h2 id="screens">6. Screens</h2>
+<p>All are founder-only for now and must work on phone and desktop unless noted. Spanish names are what the app shows.</p>
+
+<div class="scr"><h4>S-001 — Gastos (Expenses) <span class="badge confirmed">confirmed</span></h4>
+<p><strong>Purpose:</strong> record what the company spends and owes and who paid it.</p>
+<p><strong>Shows:</strong> expense list (date, description, amount, IVA, category, vendor, invoice no., por pagar, due date); overdue flagged (DR-012); <code>covers_until</code> nearing flagged (AR-008); per payer the repayment state of their loan (pendiente / por confirmar / reembolsado / aporte de capital); monthly IVA charged, paid and to set aside, plus the current cycle's IVA owed, end date and months left, with records missing IVA listed (DR-025). Filter "por pagar".</p>
+<p><strong>Actions:</strong> add/edit an expense before or after payment; add payer lines (amount, date, funding source, bank account for company money); link to a purchase need or job; propose converting a fronted line to capital.</p></div>
+
+<div class="scr"><h4>S-002 — Hitos (Milestones) <span class="badge confirmed">confirmed</span></h4>
+<p>Timeline in date order with category and approximate-date marker. Add, edit, delete.</p></div>
+
+<div class="scr"><h4>S-003 — Empresa (Company) <span class="badge confirmed">confirmed</span></h4>
+<p><strong>Purpose:</strong> look up legal identity and registrations to fill in bank, government and client forms (asked for constantly).</p>
+<p><strong>Shows:</strong> company record incl. IVA cycle; shareholders with board role, %, effective date, cédula, profession, marital status; registrations with institution, status, dates, reference. <strong>Actions:</strong> edit company and registrations; shareholders read-only.</p></div>
+
+<div class="scr"><h4>S-004 — Cotizaciones de proveedores (Supplier quotes) <span class="badge confirmed">confirmed</span></h4>
+<p>Quotes with vendor, date, valid until (flag when near), status, total (with/without IVA), link; items with qty, unit price, purchase need. Add/edit quotes and items, link to needs, change status, upload/replace the one file.</p></div>
+
+<div class="scr"><h4>S-005 — Competidores (Competitors) <span class="badge confirmed">confirmed</span></h4>
+<p>Name, services, link, notes. Add, edit.</p></div>
+
+<div class="scr"><h4>S-006 — Préstamos (Loans) <span class="badge confirmed">confirmed</span></h4>
+<p><strong>Shows:</strong> balance per lender; per founder their seed, amount put in and remaining (DR-014); each lender's loans split into fronted expenses and borrowed cash; payments with kind and confirmation state.</p>
+<p><strong>Actions:</strong> add a cash loan or founder deposit; record a payment or lump-sum repayment (DR-007); record a capital conversion; confirm payments recorded against your own loan (AR-001).</p></div>
+
+<div class="scr"><h4>S-007 — Proveedores (Vendors) <span class="badge confirmed">confirmed</span></h4>
+<p>Name, kind, contact, bank account (founders only), notes. Add, edit.</p></div>
+
+<div class="scr"><h4>S-008 — Catálogos (Lists) <span class="badge candidate">candidate</span> · desktop</h4>
+<p>Maintain expense categories, chemicals (vendor, data sheet, health permit), courses each client requires, and pricing defaults.</p></div>
+
+<div class="scr"><h4>S-009 — Compras pendientes (Pending purchases) <span class="badge confirmed">confirmed</span></h4>
+<p>Needs with item, specs, qty, estimated price, person in charge, derived status (DR-010); for each need the answering quote items side by side and the expense that bought it. Add/edit, discard, jump to quote or expense.</p></div>
+
+<div class="scr"><h4>S-010 — Cotizaciones (Client quotes) <span class="badge confirmed">confirmed</span></h4>
+<p><strong>Purpose:</strong> prepare quotes, produce the document, follow each one's outcome. This is one of the most-wanted features.</p>
+<p><strong>Shows:</strong> quotes with number, client, end client, date, valid until, follow-up date (overdue flagged), status, total; items; subtotal, IVA, total (DR-015); the estimate with cost and suggested price (DR-022).</p>
+<p><strong>Actions:</strong> create (auto number); revise a sent quote (copies into a new quote that replaces it); add/edit/reorder items incl. a discount line; change status; set follow-up date; build/edit the estimate; generate PDF; create the jobs (visits) for an accepted quote.</p></div>
+
+<div class="scr"><h4>S-011 — Clientes (Clients) <span class="badge confirmed">confirmed</span></h4>
+<p>Name, kind, contact, email, phone, legal name and cédula jurídica, notes; each client's quotes and jobs. Add, edit.</p></div>
+
+<div class="scr"><h4>S-012 — Capacitaciones (Trainings) <span class="badge confirmed">confirmed</span></h4>
+<p>Trainings by person with course, provider, completion and expiry; expiring within 60/30 days flagged (AR-006). Add, edit. Future: workers see their own.</p></div>
+
+<div class="scr"><h4>S-013 — Personal (Personnel) <span class="badge confirmed">confirmed</span></h4>
+<p>Current employments (start, daily rate and hourly equivalent, hours/day, work days, frequency, payment method, CCSS, INS); past employments; each person's hours by day with make-up hours marked. Add/end an employment; change terms (DR-018); record a day's hours from the signed sheet.</p></div>
+
+<div class="scr"><h4>S-014 — Trabajos (Jobs) <span class="badge confirmed">confirmed</span></h4>
+<p><strong>Purpose:</strong> plan and record each job and crew, and follow what it has been invoiced and paid.</p>
+<p><strong>Shows:</strong> jobs with dates, start time, client, end client, quote, status, amount; invoices with due dates and whether fully invoiced (DR-024); paid and por cobrar (DR-020); crew, marking those not yet on the client's list; payments; costs from expenses; actual result (DR-026); training warnings (AR-009). Filter "por cobrar".</p>
+<p><strong>Actions:</strong> add/edit a job from a quote or standalone; set status; add/remove people; mark on client list; add a course required only for this job; record deposit/payment (DR-021); record an invoice and the jobs it covers; compare estimate (DR-022) with actual costs and hours.</p></div>
+
+<div class="scr"><h4>S-015 — Ingresos y gastos (Income and expenses) <span class="badge candidate">candidate, awaiting Francisco</span></h4>
+<p>Per month and currency: income from jobs done, expenses by category, result (DR-027); loans and capital movements in a separate block; year totals. Choose month/year; drill into the jobs or expenses behind a figure. This replaces the "Excel of all expenses vs. earnings" the founders keep asking for.</p></div>
+
+<h3 id="rejected">Rejected screens and features (do not build without new evidence)</h3>
+<table>
+<tr><th>Feature</th><th>Why rejected</th></tr>
+<tr><td>Founder votes / approvals (of quotes, purchases, payments)</td><td>Happens constantly but the group chat handles it fine; no approval workflow.</td></tr>
+<tr><td>Appointments calendar</td><td>No recurring need. Job dates live on jobs.</td></tr>
+<tr><td>Founder task assignments / to-do lists</td><td>Mostly registrations (now on S-003); the chat handles the rest. (They did start trying Trello in 2026.)</td></tr>
+<tr><td>Domains, email accounts, subscriptions register</td><td>Covered by <code>expenses.covers_until</code> + AR-008.</td></tr>
+<tr><td>Required PPE per chemical</td><td>Chosen once; not needed.</td></tr>
+<tr><td>Equipment register</td><td>Nothing needed tracking after purchase yet. Revisit when equipment is lent, repaired or moved (see section 7).</td></tr>
+<tr><td>Site-visit checklists, report-sent tracking, photo permissions</td><td>Kept in notes / chat.</td></tr>
+<tr><td>Intermediary's margin</td><td>Not Innovaxima's business; it quotes its own price.</td></tr>
+<tr><td>Sales commissions</td><td>Rejected for now.</td></tr>
+<tr><td>Purchase order number on quotes</td><td>Rejected for now (but see section 7: OCs became central later).</td></tr>
+<tr><td>Workers' "days owed" balance and double-day factors</td><td>Deferred: later history will decide.</td></tr>
+<tr><td>Bank-account signers, derived bank balance, cash-flow forecast</td><td>The bank shows the balance; por cobrar / por pagar cover what's coming.</td></tr>
+<tr><td>Generic file attachments</td><td>Hard data only (AR-003).</td></tr>
+<tr><td>Euros as a currency</td><td>CRC and USD only.</td></tr>
+<tr><td>What a worker may not do (restrictions)</td><td>Not stored.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="notyet">7. Known needs not yet designed</h2>
+<div class="box warn">These come from what is known about the company <em>after</em> April 2024 (later logs not yet turned into design). They are very likely to become requirements. <strong>Do not build them until Francisco confirms the design</strong>, but keep the schema open to them (e.g. don't paint yourself into a corner on jobs and clients).</div>
+<table>
+<tr><th>Need</th><th>What is known</th></tr>
+<tr><td>Sites / locations per client</td><td>One client has several plants or buildings (four FEMSA plants; Boston Scientific Heredia vs. Cartago, buildings A/B/C), each with its own contract, schedule, access rules and contact. Jobs and required trainings probably belong to a site, not just a client.</td></tr>
+<tr><td>Billing channel</td><td>Direct vs. through Salvavidas, Sodexo, a workshop, or a client's workers' association. Partly modelled by intermediary clients; may need to be explicit per job for reporting (revenue by channel).</td></tr>
+<tr><td>Service types</td><td>Kitchen hood, tank (confined space or not), roof, vault, painting/other, for reporting and pricing.</td></tr>
+<tr><td>Recurring contracts</td><td>Visits per year, price per visit, start/end, visit counter ("6 of 9"), renewals. Today modelled as a quote with several jobs; a <code>contracts</code> concept is likely.</td></tr>
+<tr><td>Purchase orders (OC)</td><td>Since 2024 corporate clients issue an OC per contract or visit and scheduling waits for it. Rejected once; probably comes back.</td></tr>
+<tr><td>Public tenders (SICOP)</td><td>Since 2026: tenders found, site visits, bids submitted, outcomes, with requirements like lab water analysis or recommendation letters.</td></tr>
+<tr><td>Vehicle and equipment register</td><td>A company van (insurance, marchamo road tax, repairs), a calibrated atmosphere meter (calibration dates), a duct-cleaning machine, pressure washers, ladders, harnesses. Some items rented to jobs at an internal "rental cost". An underwater ROV purchase with a bank loan was under study.</td></tr>
+<tr><td>Overtime, holidays, night work</td><td>Holidays paid double; overtime for 4 people adds up; often not charged to clients. Affects time entries, payroll and pricing.</td></tr>
+<tr><td>Labour-burden calibration</td><td>Pricing uses 27%; the founders want to know the real CCSS + INS cost per worker-hour (monthly CCSS bill ≈ ₡200–300k) to set the right %.</td></tr>
+<tr><td>Viáticos and per-job costs</td><td>Food, lodging and transport per job; workers' travel time paid.</td></tr>
+<tr><td>Worker self-service (phone)</td><td>Workers log their hours and see their jobs and trainings (phone-first). Gives real per-job margin.</td></tr>
+<tr><td>Full payroll</td><td>Payslips, CCSS/INS, aguinaldo, vacations, sick leave (incapacidad), hourly and daily workers, dated rate tables.</td></tr>
+<tr><td>Accountant handoff</td><td>Monthly IVA and taxes are filed by an external accountant; an export of the month's invoices and expenses is probably useful.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="roadmap">8. Roadmap</h2>
+<p>This is the build order Francisco set in October 2026. Confirm with him before starting. The newest pain points (below) may justify moving the calculator and job results earlier.</p>
+<ol>
+  <li><strong>Foundations:</strong> repo, Supabase project, auth, <code>people</code> ↔ login, founder role with RLS, reference tables, company and clients screens.</li>
+  <li><strong>Milestone 1: historical dashboard.</strong> Revenue by month and year; by client, service type and billing channel; jobs count vs revenue (the founders' worry: "more jobs in year 2 but only ₡2M more revenue"); quote pipeline and win rate with loss reasons; upcoming contract visits. Historical rows would be extracted from the chat logs <em>outside this repo</em> and arrive approximate. The original plan was for backfilled rows to carry provenance (<code>source_file</code>, <code>source_lines</code>, <code>confidence</code> high/medium/low, <code>reviewed_at</code>) and for a <strong>review screen</strong> to let María and Alex correct figures, with dashboards defaulting to reviewed and high-confidence data. Reconcile against the revenue figures in section 2, listing gaps rather than adjusting.</li>
+  <li><strong>Collections tracking:</strong> invoices issued, paid, pending at the intermediary or client; ageing.</li>
+  <li><strong>Job and hours logging:</strong> worker logins, phone forms for hours and job expenses, giving real per-job margin.</li>
+  <li><strong>Quote and cost calculator:</strong> estimates (DR-022), quote PDF (AR-005), pricing settings.</li>
+  <li><strong>Full payroll.</strong></li>
+  <li><strong>Certifications:</strong> worker × course × expiry × client requirements (AR-006, AR-009).</li>
+</ol>
+<div class="box">
+  <strong>Latest pain points (founders' meeting, late October 2026).</strong>
+  <ul>
+    <li>The pricing spreadsheet is unreliable and not kept up to date. Nobody is sure the labour-burden % covers the real CCSS cost.</li>
+    <li>They don't know what each job actually leaves after salaries, food, chemicals, courses and travel. Small consumables are never charged.</li>
+    <li>Worker hours are not recorded properly, so the CCSS cost per hour can't be predicted.</li>
+    <li>Overtime and holidays (double pay) are paid but not charged to clients.</li>
+    <li>They want one place with income, expenses and what is left, and per-project numbers, kept current, instead of chasing it in chat. An off-the-shelf small-business accounting app was mentioned as an alternative.</li>
+  </ul>
+  These point straight at S-010 + DR-022 (calculator), S-014 + DR-026 (job result), S-013 time entries and S-015 (monthly P&amp;L).
+</div>
+<p><strong>Verification expected for each milestone:</strong> lint, typecheck and build pass; run against local Supabase; sign in as a founder and check each derived figure against a direct SQL query; confirm an unauthenticated request and a worker session see nothing they shouldn't.</p>
+<p>A public marketing website (Spanish/English, brand Limpieza Máxima) is a separate later project, not part of this app.</p>
+
+<!-- ============================================================ -->
+<h2 id="open">9. Open questions for Francisco</h2>
+<table>
+<tr><th>Question</th><th>Affects</th></tr>
+<tr><td>Should a job's actual result be computed as in DR-026 (net price − costs − labour from time entries at each person's rate + burden)?</td><td>DR-026, S-014</td></tr>
+<tr><td>Should the monthly income/expense view use jobs done (accrual, DR-027) or cash received vs paid?</td><td>DR-027, S-015</td></tr>
+<tr><td>How exactly should the IVA cycle work, given IVA is now paid monthly?</td><td>DR-025, company.vat_cycle_*</td></tr>
+<tr><td>Should there be a price list workers can quote from on the spot, and in what unit (per m², per hood size) and client tier?</td><td>Possible <code>services</code>/price-list table</td></tr>
+<tr><td>Quote number format (e.g. <code>CT-26-12</code>)?</td><td>DR-016</td></tr>
+<tr><td>Build now on the April-2024 design, or read more months of logs first? If building now, which of section 7 come in first (sites, contracts, OCs, service types)?</td><td>Everything</td></tr>
+<tr><td>Is milestone 1 still the historical dashboard, or do the calculator and job results come first?</td><td>Roadmap</td></tr>
+<tr><td>Hosting choice and when to create the Supabase project.</td><td>Foundations</td></tr>
+</table>
+
+</main>
+</div>
+</body>
+</html>

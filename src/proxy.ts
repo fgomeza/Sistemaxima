@@ -24,8 +24,10 @@ export async function proxy(request: NextRequest) {
 
   let signedIn = false;
   try {
-    const { data } = await supabase.auth.getUser();
-    signedIn = Boolean(data.user);
+    // getClaims refreshes expired cookies and verifies the JWT locally (asymmetric signing keys),
+    // saving the Auth round trip getUser makes on every navigation.
+    const { data } = await supabase.auth.getClaims();
+    signedIn = Boolean(data?.claims.sub);
   } catch {
     // Supabase unreachable: treat as signed out.
   }
