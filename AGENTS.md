@@ -2,6 +2,7 @@
 
 ## Project rules
 
+- **TDD always.** For every bug fix or feature, first write a test that fails for the reason described (reproduce the bug or state the new behaviour), run it and show it red, then change the code until it is green. A fix without a test that reproduced the problem is not done. Pick the lowest level that can see the problem: unit (`tests/unit`), component (`tests/component`), or browser (`e2e/`) when it depends on Next.js runtime behaviour such as routing, caching or prefetch.
 - Before writing code, read `README.md`, `docs/preguntas-y-supuestos.md`, the module you touch in `docs/modulos/`, and the relevant sections of `docs/fuentes/HANDOFF.html`. The handoff is the source of truth for the data model, rules (DR-xxx, AR-xxx) and screens (S-xxx).
 - `docs/fuentes/HANDOFF.html` is not in the repo yet. Until it is, the schema in `supabase/migrations/` was inferred from `docs/` and is listed under "Supuestos de implementación" in `docs/preguntas-y-supuestos.md`. When the handoff arrives, reconcile the schema with it before building on top.
 - New payroll rules use provisional IDs `PR-xxx` until Francisco assigns DR numbers.
@@ -20,7 +21,9 @@
 - Migrations live in `supabase/migrations/`. Develop against local Supabase. Francisco applies migrations to the remote project himself; never push them.
 - Don't start Docker or Supabase without asking.
 - From a `'use client'` module, server files import only components; shared data and helpers go in a plain module (enforced by `tests/unit/client-boundary.test.ts`).
-- Next.js 16 runs with `cacheComponents` off (every screen reads the session). Server actions return `ActionState` (`src/server/forms.ts`); forms use `useActionState`.
+- Founder screens are static client shells (ADR 0002). `src/app/(app)/layout.tsx` and every `page.tsx`, `layout.tsx` and `loading.tsx` under `(app)` must not read cookies, the session, `params` or `searchParams`: that makes every screen dynamic and slow again (enforced by `tests/unit/static-shell.test.ts`). A page exports `metadata` and renders a `'use client'` `*-screen.tsx`, inside `<Suspense>` if it uses `useSearchParams()`. `[id]` pages export `generateStaticParams() { return []; }`. Keep `experimental.staleTimes` in `next.config.ts`: without it every click goes back to the server (guarded by `static-shell.test.ts`; `npm run test:nav` proves it end to end, stop your own `next dev` first). How and why: `docs/guias/navegacion-rapida-nextjs.md`.
+- Screen data: one GET route per screen in `src/app/api/<screen>/route.ts`, built with `apiRoute` (`src/server/api.ts`: 401/403/Zod/404), calling a view in `src/server/views/`. Register it in `views` (`src/hooks/queries.ts`) and read it with `useView` + `QueryView`. Never compute "today" in prerendered markup (outside the query data or the `useSearchParams` boundary).
+- Writes stay server actions that return `ActionState` (`src/server/forms.ts`), with no `revalidatePath` or `redirect`: return `{ status: 'ok', id }` and let the client navigate. Forms use `useFormAction`, buttons `useAction` (`src/hooks/use-form-action.ts`); both invalidate the query cache. Next.js 16 runs with `cacheComponents` off.
 - Run `npm run check` (lint + typecheck + tests) before finishing a task.
 - Docs are in Spanish; code, identifiers and commit messages in English.
 

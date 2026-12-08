@@ -1,15 +1,15 @@
 'use client';
-import { useActionState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Field, Input, Textarea } from '@/components/ui/form';
 import { errorsOf, FormMessage, SubmitButton } from '@/components/ui/form-status';
+import { useFormAction } from '@/hooks/use-form-action';
 import type { Database } from '@/server/database.types';
 import { saveCompany } from '@/server/actions/company';
 
 type Company = Database['public']['Tables']['company']['Row'];
 
 export function CompanyForm({ company }: { company: Company | null }) {
-  const [state, action] = useActionState(saveCompany, { status: 'idle' });
+  const [state, action] = useFormAction(saveCompany);
   const errors = errorsOf(state);
   return (
     <Card>

@@ -1,6 +1,6 @@
 'use client';
-import { useActionState } from 'react';
 import { Card, CardTitle } from '@/components/ui/card';
+import { useFormAction } from '@/hooks/use-form-action';
 import { Field, Input, Select, Textarea } from '@/components/ui/form';
 import { errorsOf, FormMessage, SubmitButton } from '@/components/ui/form-status';
 import type { Database } from '@/server/database.types';
@@ -23,7 +23,7 @@ const NUMBER_FIELDS: [keyof Settings, string][] = [
 ];
 
 export function SettingsForm({ latest }: { latest?: Settings }) {
-  const [state, action] = useActionState(createPayrollSettings, { status: 'idle' });
+  const [state, action] = useFormAction(createPayrollSettings);
   const errors = errorsOf(state);
   return (
     <Card>

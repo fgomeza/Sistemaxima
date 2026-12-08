@@ -1,10 +1,9 @@
 'use client';
-import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, CardTitle } from '@/components/ui/card';
 import { FormMessage } from '@/components/ui/form-status';
+import { useAction } from '@/hooks/use-form-action';
 import { grantFounderAccess, resendInvitation, revokeAccess } from '@/server/actions/people';
-import type { ActionState } from '@/server/forms';
 
 // AR-004 one login per person; Q1.5 only founders have access in the MVP.
 export function AccessPanel({
@@ -20,8 +19,7 @@ export function AccessPanel({
   role: string | null;
   invitePending: boolean;
 }) {
-  const [state, setState] = useState<ActionState>({ status: 'idle' });
-  const [pending, start] = useTransition();
+  const { pending, state, run } = useAction();
   const isFounder = role === 'founder';
   return (
     <Card>
@@ -37,18 +35,18 @@ export function AccessPanel({
         {!isFounder && (
           <Button
             disabled={!hasEmail || pending}
-            onClick={() => start(async () => setState(await grantFounderAccess(personId)))}
+            onClick={() => run(() => grantFounderAccess(personId))}
           >
             Dar acceso de socio
           </Button>
         )}
         {isFounder && invitePending && (
-          <Button variant="secondary" disabled={pending} onClick={() => start(async () => setState(await resendInvitation(personId)))}>
+          <Button variant="secondary" disabled={pending} onClick={() => run(() => resendInvitation(personId))}>
             Reenviar invitación
           </Button>
         )}
         {isFounder && (
-          <Button variant="danger" disabled={pending} onClick={() => start(async () => setState(await revokeAccess(personId)))}>
+          <Button variant="danger" disabled={pending} onClick={() => run(() => revokeAccess(personId))}>
             Quitar acceso
           </Button>
         )}

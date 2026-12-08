@@ -1,9 +1,9 @@
 'use client';
 import { X } from 'lucide-react';
-import { useActionState, useTransition } from 'react';
 import { Card, CardTitle, EmptyState } from '@/components/ui/card';
 import { Select } from '@/components/ui/form';
 import { FormMessage, SubmitButton } from '@/components/ui/form-status';
+import { useAction, useFormAction } from '@/hooks/use-form-action';
 import { addCrewMember, removeCrewMember, toggleOnClientList } from '@/server/actions/jobs';
 
 interface CrewRow {
@@ -13,8 +13,8 @@ interface CrewRow {
 }
 
 export function CrewPanel({ jobId, crew, people }: { jobId: string; crew: CrewRow[]; people: { id: string; full_name: string }[] }) {
-  const [state, action] = useActionState(addCrewMember, { status: 'idle' });
-  const [pending, start] = useTransition();
+  const [state, action] = useFormAction(addCrewMember);
+  const row = useAction();
   const inCrew = new Set(crew.map((c) => c.person?.id));
   const available = people.filter((p) => !inCrew.has(p.id));
   return (
@@ -33,8 +33,11 @@ export function CrewPanel({ jobId, crew, people }: { jobId: string; crew: CrewRo
                     type="checkbox"
                     className="size-5 accent-brand-600"
                     checked={c.on_client_list}
-                    disabled={pending}
-                    onChange={(e) => start(() => toggleOnClientList(jobId, c.id, e.target.checked))}
+                    disabled={row.pending}
+                    onChange={(e) => {
+                      const value = e.target.checked;
+                      row.run(() => toggleOnClientList(c.id, value));
+                    }}
                   />
                   En la lista del cliente
                 </label>
@@ -42,8 +45,8 @@ export function CrewPanel({ jobId, crew, people }: { jobId: string; crew: CrewRo
                   type="button"
                   className="rounded p-2 text-slate-500 hover:bg-slate-100"
                   aria-label={`Quitar a ${c.person?.full_name}`}
-                  disabled={pending}
-                  onClick={() => start(() => removeCrewMember(jobId, c.id))}
+                  disabled={row.pending}
+                  onClick={() => row.run(() => removeCrewMember(c.id))}
                 >
                   <X className="size-4" aria-hidden />
                 </button>
@@ -52,6 +55,7 @@ export function CrewPanel({ jobId, crew, people }: { jobId: string; crew: CrewRo
           ))}
         </ul>
       )}
+      {row.state.status === 'error' && <div className="mb-3"><FormMessage state={row.state} /></div>}
       {available.length > 0 && (
         <form action={action} className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="job_id" value={jobId} />

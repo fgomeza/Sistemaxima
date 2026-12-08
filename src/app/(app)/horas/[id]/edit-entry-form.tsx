@@ -1,15 +1,18 @@
 'use client';
-import { useActionState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/card';
 import { Checkbox, Field, Input, Select, Textarea } from '@/components/ui/form';
 import { errorsOf, FormMessage, SubmitButton } from '@/components/ui/form-status';
+import { useFormAction } from '@/hooks/use-form-action';
 import type { Database } from '@/server/database.types';
 import { updateTimeEntry } from '@/server/actions/time-entries';
 
 type Entry = Database['public']['Tables']['time_entries']['Row'];
 
 export function EditEntryForm({ entry, jobs }: { entry: Entry; jobs: { id: string; label: string }[] }) {
-  const [state, action] = useActionState(updateTimeEntry, { status: 'idle' });
+  const router = useRouter();
+  // Back to the day of the (possibly moved) shift.
+  const [state, action] = useFormAction(updateTimeEntry, (_, form) => router.push(`/horas?fecha=${String(form.get('work_date') ?? entry.work_date)}`));
   const errors = errorsOf(state);
   return (
     <Card>

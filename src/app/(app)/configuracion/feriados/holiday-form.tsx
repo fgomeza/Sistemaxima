@@ -1,12 +1,12 @@
 'use client';
-import { useActionState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Checkbox, Field, Input } from '@/components/ui/form';
 import { errorsOf, FormMessage, SubmitButton } from '@/components/ui/form-status';
+import { useFormAction } from '@/hooks/use-form-action';
 import { createHoliday } from '@/server/actions/settings';
 
 export function HolidayForm() {
-  const [state, action] = useActionState(createHoliday, { status: 'idle' });
+  const [state, action] = useFormAction(createHoliday);
   const errors = errorsOf(state);
   return (
     <Card>

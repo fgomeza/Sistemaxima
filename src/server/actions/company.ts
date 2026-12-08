@@ -1,6 +1,5 @@
 'use server';
 import 'server-only';
-import { revalidatePath } from 'next/cache';
 import { dbError, parseForm, type ActionState } from '../forms';
 import { companySchema } from '../schemas';
 import { founderClient } from '../session';
@@ -15,6 +14,5 @@ export async function saveCompany(_: ActionState, form: FormData): Promise<Actio
     ? await supabase.from('company').update(parsed.data).eq('id', existing.id)
     : await supabase.from('company').insert(parsed.data);
   if (error) return dbError(error);
-  revalidatePath('/empresa');
   return { status: 'ok', message: 'Guardado.' };
 }

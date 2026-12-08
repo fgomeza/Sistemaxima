@@ -2,7 +2,7 @@ import ExcelJS from 'exceljs';
 import type { NextRequest } from 'next/server';
 import { EXPORT_COLUMNS, reportToCsv, reportToRows } from '@/lib/payroll-export';
 import { getPayrollReport } from '@/server/queries/payroll';
-import { reportPeriod } from '../params';
+import { reportPeriod } from '@/lib/report-period';
 
 // Q2.10: export on request, never stored.
 export async function GET(request: NextRequest) {

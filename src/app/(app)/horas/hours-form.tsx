@@ -1,15 +1,15 @@
 'use client';
 import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox, Input, Label, Select } from '@/components/ui/form';
 import { FormMessage } from '@/components/ui/form-status';
 import type { Holiday } from '@/domain/payroll/pay';
 import type { PayrollPolicy } from '@/domain/payroll/policy';
+import { useAction } from '@/hooks/use-form-action';
 import { saveTimeEntries } from '@/server/actions/time-entries';
-import type { ActionState } from '@/server/forms';
 import { ShiftPreview } from './shift-preview';
 
 interface JobOption {
@@ -55,8 +55,7 @@ export function HoursForm({
   const [jobId, setJobId] = useState<string>(initialJobId ?? '');
   const job = jobs.find((j) => j.id === jobId);
   const [rows, setRows] = useState<Row[]>(() => (crews[initialJobId ?? ''] ?? []).map((p) => newRow(p, job?.startTime ?? null)));
-  const [state, setState] = useState<ActionState>({ status: 'idle' });
-  const [pending, start] = useTransition();
+  const { pending, state, setState, run } = useAction();
   const names = new Map(people.map((p) => [p.id, p.name]));
   const available = people.filter((p) => !rows.some((r) => r.personId === p.id));
 
@@ -85,14 +84,8 @@ export function HoursForm({
         notes: null,
       })),
     };
-    start(async () => {
-      const result = await saveTimeEntries(payload);
-      setState(result);
-      if (result.status === 'ok') {
-        setRows([]);
-        router.refresh();
-      }
-    });
+    // On success the day's shifts refetch (useAction invalidates the queries).
+    run(() => saveTimeEntries(payload), () => setRows([]));
   }
 
   return (

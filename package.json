@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:nav": "playwright test -c playwright.nav.config.ts",
     "check": "npm run lint && npm run typecheck && npm test",
     "db:start": "supabase start && node scripts/sync-local-env.mjs",
     "db:stop": "supabase stop",
@@ -23,6 +24,7 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@tanstack/react-query": "^5.108.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "exceljs": "^4.4.0",

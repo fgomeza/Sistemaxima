@@ -1,8 +1,8 @@
 'use client';
-import { useActionState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Field, Input, Select, Textarea } from '@/components/ui/form';
 import { errorsOf, FormMessage, SubmitButton } from '@/components/ui/form-status';
+import { useFormAction } from '@/hooks/use-form-action';
 import type { Database } from '@/server/database.types';
 import type { ActionState } from '@/server/forms';
 
@@ -14,13 +14,15 @@ export function JobForm({
   clients,
   defaults,
   action: serverAction,
+  onSuccess,
 }: {
   job?: Job;
   clients: ClientOption[];
   defaults?: { client_id?: string; scheduled_date?: string };
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
+  onSuccess?: (result: Extract<ActionState, { status: 'ok' }>) => void;
 }) {
-  const [state, action] = useActionState(serverAction, { status: 'idle' });
+  const [state, action] = useFormAction(serverAction, onSuccess);
   const errors = errorsOf(state);
   return (
     <Card>

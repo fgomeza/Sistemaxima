@@ -2,6 +2,7 @@
 
 - **Estado**: propuesto (el stack base ya está decidido por Fran; los detalles están por confirmar)
 - **Fecha**: 2026-12-05
+- **Actualizado por**: [ADR 0002](0002-paginas-cliente-con-tanstack-query.md). Las pantallas de los socios ya no son Server Components: son cascarones estáticos con TanStack Query. Las filas "Datos en el cliente" y "Formularios" de abajo describen la versión anterior.
 
 ## Contexto
 

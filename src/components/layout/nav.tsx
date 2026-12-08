@@ -3,6 +3,7 @@ import { Briefcase, Building2, Clock, Home, Menu, Settings, Users, Wallet, Conta
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { usePrefetchSection } from '@/hooks/queries';
 import { cn } from '@/lib/utils';
 
 const main = [
@@ -24,12 +25,14 @@ function isActive(path: string, href: string) {
 
 export function SideNav() {
   const path = usePathname();
+  const prefetch = usePrefetchSection();
   return (
     <nav aria-label="Principal" className="hidden w-56 shrink-0 flex-col gap-1 border-r border-slate-200 bg-white p-3 md:flex">
       {[...main, ...more].map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
+          {...prefetch(href)}
           className={cn(
             'flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100',
             isActive(path, href) && 'bg-brand-50 font-semibold text-brand-800',
@@ -51,6 +54,7 @@ export function BottomNav() {
   const open = openOn === path;
   const close = () => setOpenOn(null);
   const moreActive = open || more.some((m) => isActive(path, m.href));
+  const prefetch = usePrefetchSection();
 
   useEffect(() => {
     if (!open) return;
@@ -76,6 +80,7 @@ export function BottomNav() {
                 <li key={href}>
                   <Link
                     href={href}
+                    {...prefetch(href)}
                     onClick={close}
                     className={cn(
                       'flex items-center gap-3 rounded-lg px-4 py-3 text-lg text-slate-800 hover:bg-slate-100',
@@ -96,6 +101,7 @@ export function BottomNav() {
           <Link
             key={href}
             href={href}
+            {...prefetch(href)}
             className={cn('flex flex-col items-center justify-center gap-0.5 text-xs text-slate-600', isActive(path, href) && 'font-semibold text-brand-700')}
           >
             <Icon className="size-6" aria-hidden />

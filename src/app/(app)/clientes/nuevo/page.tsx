@@ -1,14 +1,7 @@
-import { PageHeader } from '@/components/ui/card';
-import { createClientRecord } from '@/server/actions/clients';
-import { ClientForm } from '../client-form';
+import { NewClientScreen } from './new-client-screen';
 
 export const metadata = { title: 'Nuevo cliente' };
 
 export default function NewClientPage() {
-  return (
-    <>
-      <PageHeader title="Nuevo cliente" />
-      <ClientForm action={createClientRecord} />
-    </>
-  );
+  return <NewClientScreen />;
 }

@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 export type ActionState =
   | { status: 'idle' }
-  | { status: 'ok'; message?: string }
+  | { status: 'ok'; message?: string; id?: string }
   | { status: 'error'; message: string; fieldErrors?: Record<string, string[] | undefined> };
 
 export const idle: ActionState = { status: 'idle' };

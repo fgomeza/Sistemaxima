@@ -1,14 +1,16 @@
 'use client';
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Field, Input, Select, Textarea } from '@/components/ui/form';
 import { errorsOf, FormMessage, SubmitButton } from '@/components/ui/form-status';
+import { useFormAction } from '@/hooks/use-form-action';
 import { WEEKDAYS } from '@/lib/format';
 import { closeEmployment, createEmployment } from '@/server/actions/people';
 
 export function EmploymentForm({ personId }: { personId: string }) {
   const [open, setOpen] = useState(false);
-  const [state, action] = useActionState(createEmployment, { status: 'idle' });
+  // Closes on success, like the page reload used to.
+  const [state, action] = useFormAction(createEmployment, () => setOpen(false));
   const errors = errorsOf(state);
   if (!open) {
     return (
@@ -85,7 +87,7 @@ export function EmploymentForm({ personId }: { personId: string }) {
 }
 
 export function CloseEmploymentForm({ id }: { id: string }) {
-  const [state, action] = useActionState(closeEmployment, { status: 'idle' });
+  const [state, action] = useFormAction(closeEmployment);
   return (
     <form action={action} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="id" value={id} />

@@ -1,10 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render as baseRender, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BottomNav } from '@/components/layout/nav';
+import { queryWrapper } from './query-wrapper';
 
 const nav = vi.hoisted(() => ({ path: '/' }));
 vi.mock('next/navigation', () => ({ usePathname: () => nav.path }));
 
+const render = (ui: React.ReactElement) => baseRender(ui, { wrapper: queryWrapper().wrapper });
 const moreButton = () => screen.getByRole('button', { name: 'Más' });
 
 describe('<BottomNav> "Más" panel', () => {
@@ -44,5 +46,20 @@ describe('<BottomNav> "Más" panel', () => {
     nav.path = '/clientes';
     rerender(<BottomNav />);
     expect(moreButton()).toHaveAttribute('aria-expanded', 'false');
+  });
+});
+
+describe('<BottomNav> prefetch (ADR 0002)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('starts loading a section when its link is touched, once', async () => {
+    const fetch = vi.fn(async () => Response.json({ jobs: [] }));
+    vi.stubGlobal('fetch', fetch);
+    render(<BottomNav />);
+    const link = screen.getByRole('link', { name: 'Trabajos' });
+    fireEvent.touchStart(link);
+    fireEvent.pointerEnter(link);
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+    expect(fetch).toHaveBeenCalledWith('/api/trabajos?vista=proximos', expect.anything());
   });
 });

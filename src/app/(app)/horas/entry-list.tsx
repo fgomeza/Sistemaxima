@@ -1,9 +1,10 @@
 'use client';
 import { Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { useTransition } from 'react';
+import { FormMessage } from '@/components/ui/form-status';
 import type { Holiday } from '@/domain/payroll/pay';
 import type { PayrollPolicy } from '@/domain/payroll/policy';
+import { useAction } from '@/hooks/use-form-action';
 import { formatTimeOfDay } from '@/lib/format';
 import { deleteTimeEntry } from '@/server/actions/time-entries';
 import { ShiftPreview } from './shift-preview';
@@ -21,8 +22,10 @@ interface Entry {
 }
 
 export function EntryList({ entries, policy, holidays }: { entries: Entry[]; policy: PayrollPolicy; holidays: Holiday[] }) {
-  const [pending, start] = useTransition();
+  const { pending, state, run } = useAction();
   return (
+    <>
+    {state.status === 'error' && <FormMessage state={state} />}
     <ul className="divide-y divide-slate-100">
       {entries.map((e) => (
         <li key={e.id} className="flex items-start justify-between gap-3 py-3">
@@ -54,7 +57,7 @@ export function EntryList({ entries, policy, holidays }: { entries: Entry[]; pol
               aria-label="Borrar turno"
               disabled={pending}
               onClick={() => {
-                if (confirm('¿Borrar este turno?')) start(() => deleteTimeEntry(e.id));
+                if (confirm('¿Borrar este turno?')) run(() => deleteTimeEntry(e.id));
               }}
             >
               <Trash2 className="size-4" aria-hidden />
@@ -63,5 +66,6 @@ export function EntryList({ entries, policy, holidays }: { entries: Entry[]; pol
         </li>
       ))}
     </ul>
+    </>
   );
 }

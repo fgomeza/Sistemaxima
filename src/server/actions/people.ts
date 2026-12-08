@@ -1,7 +1,5 @@
 'use server';
 import 'server-only';
-import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { publicEnv } from '@/lib/env';
 import { dbError, parseForm, type ActionState } from '../forms';
 import { closeEmploymentSchema, employmentSchema, personSchema, uuid } from '../schemas';
@@ -16,8 +14,7 @@ export async function createPerson(_: ActionState, form: FormData): Promise<Acti
   const supabase = await founderClient();
   const { data, error } = await supabase.from('people').insert(parsed.data).select('id').single();
   if (error) return dbError(error);
-  revalidatePath('/personas');
-  redirect(`/personas/${data.id}`);
+  return { status: 'ok', id: data.id };
 }
 
 export async function updatePerson(id: string, _: ActionState, form: FormData): Promise<ActionState> {
@@ -26,8 +23,6 @@ export async function updatePerson(id: string, _: ActionState, form: FormData): 
   const supabase = await founderClient();
   const { error } = await supabase.from('people').update(parsed.data).eq('id', uuid.parse(id));
   if (error) return dbError(error);
-  revalidatePath('/personas');
-  revalidatePath(`/personas/${id}`);
   return { status: 'ok', message: 'Guardado.' };
 }
 
@@ -43,7 +38,6 @@ export async function createEmployment(_: ActionState, form: FormData): Promise<
     }
     return dbError(error);
   }
-  revalidatePath(`/personas/${parsed.data.person_id}`);
   return { status: 'ok', message: 'Contratación agregada.' };
 }
 
@@ -51,14 +45,11 @@ export async function closeEmployment(_: ActionState, form: FormData): Promise<A
   const parsed = parseForm(closeEmploymentSchema, form);
   if (!parsed.ok) return parsed.state;
   const supabase = await founderClient();
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('employments')
     .update({ end_date: parsed.data.end_date })
-    .eq('id', parsed.data.id)
-    .select('person_id')
-    .single();
+    .eq('id', parsed.data.id);
   if (error) return dbError(error);
-  revalidatePath(`/personas/${data.person_id}`);
   return { status: 'ok', message: 'Contratación cerrada.' };
 }
 
@@ -99,7 +90,6 @@ export async function grantFounderAccess(personId: string): Promise<ActionState>
     .from('user_roles')
     .upsert({ auth_user_id: authUserId, role: 'founder' }, { onConflict: 'auth_user_id' });
   if (role.error) return dbError(role.error);
-  revalidatePath(`/personas/${person.id}`);
   return { status: 'ok', message: 'Acceso de socio activado. Le llegó un correo de invitación.' };
 }
 
@@ -118,7 +108,6 @@ export async function revokeAccess(personId: string): Promise<ActionState> {
   }
   const del = await supabase.from('user_roles').delete().eq('auth_user_id', person.auth_user_id);
   if (del.error) return dbError(del.error);
-  revalidatePath(`/personas/${person.id}`);
   return { status: 'ok', message: 'Acceso quitado.' };
 }
 

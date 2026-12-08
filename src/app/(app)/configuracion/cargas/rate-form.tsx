@@ -1,12 +1,12 @@
 'use client';
-import { useActionState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Field, Input, Select } from '@/components/ui/form';
 import { errorsOf, FormMessage, SubmitButton } from '@/components/ui/form-status';
+import { useFormAction } from '@/hooks/use-form-action';
 import { createPayrollRate } from '@/server/actions/settings';
 
 export function RateForm() {
-  const [state, action] = useActionState(createPayrollRate, { status: 'idle' });
+  const [state, action] = useFormAction(createPayrollRate);
   const errors = errorsOf(state);
   return (
     <Card>

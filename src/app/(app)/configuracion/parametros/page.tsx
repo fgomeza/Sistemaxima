@@ -1,33 +1,7 @@
-import { Alert, Card, CardTitle, PageHeader } from '@/components/ui/card';
-import { formatDate } from '@/lib/format';
-import { listPayrollSettings } from '@/server/queries/payroll';
-import { SettingsForm } from './settings-form';
+import { PayrollSettingsScreen } from './settings-screen';
 
 export const metadata = { title: 'Parámetros de jornada' };
 
-export default async function PayrollSettingsPage() {
-  const rows = await listPayrollSettings();
-  const latest = rows[0];
-  return (
-    <>
-      <PageHeader title="Parámetros de jornada" description="Valores del Código de Trabajo usados para clasificar turnos y calcular recargos." />
-      <div className="space-y-6">
-        <Alert>
-          Pendiente de validar con la contadora: las extras en feriado (×3) y si la hora ordinaria de quien gana por día es tarifa / horas del contrato o tarifa / límite de la jornada.
-        </Alert>
-        <SettingsForm latest={latest} />
-        <Card>
-          <CardTitle>Historial</CardTitle>
-          <ul className="divide-y divide-slate-100 text-sm">
-            {rows.map((r) => (
-              <li key={r.id} className="py-2">
-                Desde {formatDate(r.effective_from)}: nocturno {r.night_start.slice(0, 5)}–{r.night_end.slice(0, 5)}, límites {Number(r.daily_limit_diurna_hours)}/{Number(r.daily_limit_mixta_hours)}/{Number(r.daily_limit_nocturna_hours)} h, extras ×{Number(r.overtime_multiplier)}, feriado ×{Number(r.holiday_multiplier)}, extra en feriado ×{Number(r.holiday_overtime_multiplier)}, hora ordinaria por {r.hourly_rate_basis}.
-                {r.notes && <span className="block text-slate-500">{r.notes}</span>}
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
-    </>
-  );
+export default function PayrollSettingsPage() {
+  return <PayrollSettingsScreen />;
 }

@@ -1,14 +1,7 @@
-import { PageHeader } from '@/components/ui/card';
-import { createPerson } from '@/server/actions/people';
-import { PersonForm } from '../person-form';
+import { NewPersonScreen } from './new-person-screen';
 
 export const metadata = { title: 'Nueva persona' };
 
 export default function NewPersonPage() {
-  return (
-    <>
-      <PageHeader title="Nueva persona" />
-      <PersonForm action={createPerson} />
-    </>
-  );
+  return <NewPersonScreen />;
 }

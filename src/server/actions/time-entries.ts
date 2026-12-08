@@ -1,7 +1,5 @@
 'use server';
 import 'server-only';
-import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { dbError, parseForm, type ActionState } from '../forms';
 import { timeEntriesSchema, timeEntryUpdateSchema, uuid } from '../schemas';
@@ -29,8 +27,6 @@ export async function saveTimeEntries(input: unknown): Promise<ActionState> {
     }
     return dbError(error);
   }
-  revalidatePath('/horas');
-  if (job_id) revalidatePath(`/trabajos/${job_id}`);
   return { status: 'ok', message: rows.length === 1 ? 'Turno guardado.' : `${rows.length} turnos guardados.` };
 }
 
@@ -48,13 +44,11 @@ export async function updateTimeEntry(_: ActionState, form: FormData): Promise<A
     .update({ ...values, break_minutes: hasTimes ? values.break_minutes : 0 })
     .eq('id', id);
   if (error) return dbError(error);
-  revalidatePath('/horas');
-  redirect(`/horas?fecha=${values.work_date}`);
+  return { status: 'ok', id };
 }
 
-export async function deleteTimeEntry(id: string): Promise<void> {
+export async function deleteTimeEntry(id: string): Promise<ActionState> {
   const supabase = await founderClient();
-  const { data } = await supabase.from('time_entries').delete().eq('id', uuid.parse(id)).select('job_id').maybeSingle();
-  revalidatePath('/horas');
-  if (data?.job_id) revalidatePath(`/trabajos/${data.job_id}`);
+  const { error } = await supabase.from('time_entries').delete().eq('id', uuid.parse(id));
+  return error ? dbError(error) : { status: 'ok' };
 }
