@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   // and behind loading.tsx: each click then asks the server again, even for a visited screen.
   // Safe: pages hold no data (it comes from /api via TanStack Query, which mutations invalidate)
   // and new deploys are applied by UpdateRoot. Guarded by tests/unit/static-shell.test.ts and
-  // `npm run test:nav`; see docs/guias/navegacion-rapida-nextjs.md.
+  // `npm run test:nav`; see docs/guides/fast-navigation-nextjs.md.
   experimental: { staleTimes: { dynamic: 600, static: 600 } },
   turbopack: {
     rules: {

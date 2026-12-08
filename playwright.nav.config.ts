@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Navigation speed (docs/guias/navegacion-rapida-nextjs.md). Runs the app twice, the way it is
+// Navigation speed (docs/guides/fast-navigation-nextjs.md). Runs the app twice, the way it is
 // developed (next dev) and the way Netlify serves it (next build + start), with no database:
 // the /api answers are mocked in the test, and without Supabase env the proxy lets every request
 // through (src/proxy.ts). Stop your own `next dev` first: Next runs one per folder.

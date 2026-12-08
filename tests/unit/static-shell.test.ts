@@ -8,7 +8,7 @@ import nextConfig from '../../next.config';
 // `next dev` (prefetching.md, "Automatic prefetch"). At 0, each click asks the server again,
 // even for a screen already visited. Catalogo sets 600/600 for the same reason. End to end:
 // `npm run test:nav`.
-describe('client router cache (docs/guias/navegacion-rapida-nextjs.md)', () => {
+describe('client router cache (docs/guides/fast-navigation-nextjs.md)', () => {
   it('keeps visited screens for at least 5 minutes', () => {
     const stale = nextConfig.experimental?.staleTimes;
     expect(stale?.dynamic ?? 0, 'experimental.staleTimes.dynamic').toBeGreaterThanOrEqual(300);

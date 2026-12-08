@@ -3,7 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { useView, views } from '@/hooks/queries';
+import { usePreloadSections, useView, views } from '@/hooks/queries';
 import { makeQueryClient } from '@/lib/query-client';
 import { signOut } from '@/server/actions/auth';
 import { BottomNav, SideNav } from './nav';
@@ -18,6 +18,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [client] = useState(makeQueryClient);
   return (
     <QueryClientProvider client={client}>
+      <Preloader />
       <div className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4">
           <Link href="/" className="text-lg font-bold text-brand-700">
@@ -46,4 +47,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 function SignedInAs() {
   const { data } = useView(views.session());
   return <span className="hidden sm:inline">{data ? (data.personName ?? data.email) : ''}</span>;
+}
+
+/** Every main page ready before the first click. */
+function Preloader() {
+  usePreloadSections();
+  return null;
 }

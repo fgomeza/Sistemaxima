@@ -1,9 +1,12 @@
 'use client';
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { todayInCostaRica } from '@/domain/dates';
 import { apiGet, qs } from '@/lib/api-client';
 import type { JobView } from '@/lib/job-views';
 import { reportPeriod } from '@/lib/report-period';
+import { SECTION_HREFS } from '@/lib/sections';
 import type { HomeView, SessionView } from '@/server/views/home';
 import type { EntryView, HoursView } from '@/server/views/hours';
 import type { JobDetailView, JobsView, NewJobView } from '@/server/views/jobs';
@@ -95,4 +98,43 @@ export function usePrefetchSection() {
     };
     return { onPointerEnter: prefetch, onFocus: prefetch, onTouchStart: prefetch };
   };
+}
+
+/** Runs `task` when the browser is idle, so preloading never competes with the current screen. */
+function whenIdle(task: () => void): () => void {
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(task, { timeout: 2000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(task, 200);
+  return () => window.clearTimeout(id);
+}
+
+/**
+ * Preloads the full page of every main section at startup (router.prefetch with kind 'full', not
+ * just the shell up to loading.tsx), so every navigation is instant, the first one included.
+ * Unlike <Link> prefetching, this does not need the link to be visible (on a phone most nav links
+ * are hidden). Data is not preloaded: each screen fetches its own when visited, behind its
+ * skeleton, or earlier when its nav link is hovered, focused or touched (usePrefetchSection).
+ * Repeats when the app comes back to the foreground; fresh pages are not fetched again
+ * (staleTimes). Route prefetching only runs in production.
+ */
+export function usePreloadSections() {
+  const router = useRouter();
+  useEffect(() => {
+    const preload = () => {
+      for (const href of SECTION_HREFS) router.prefetch(href, { kind: 'full' });
+    };
+    let cancel = whenIdle(preload);
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      cancel();
+      cancel = whenIdle(preload);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      cancel();
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [router]);
 }
