@@ -20,7 +20,7 @@ describe('<BottomNav> "Más" panel', () => {
     fireEvent.click(moreButton());
     expect(moreButton()).toHaveAttribute('aria-expanded', 'true');
     const panel = screen.getByRole('navigation', { name: 'Más opciones' });
-    for (const label of ['Clientes', 'Personas', 'Empresa', 'Configuración']) {
+    for (const label of ['Cotizaciones', 'Clientes', 'Personas', 'Empresa', 'Configuración']) {
       expect(panel).toHaveTextContent(label);
     }
   });

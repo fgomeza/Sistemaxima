@@ -65,6 +65,7 @@ Instalada, se actualiza sola: revisa si hay versión nueva cada vez que pasa a s
 | Horas | Registrar entrada y salida de la cuadrilla desde el teléfono, con jornada, extras y feriados al instante |
 | Trabajos | Trabajos con cliente, cuadrilla, horas y costo de mano de obra (ordinaria, extra, feriado, cargas) |
 | Planilla | Reporte informativo por período y persona: salario, extras, feriados, cargas, aguinaldo del período y acumulado; exporta a Excel y CSV. **Calculadora de jornada**: clasifica un turno y calcula su pago, con el resumen para mandarle al trabajador |
+| Cotizaciones | Cotizaciones con número CT-AA-NN, líneas y totales con IVA; "Aceptar y crear trabajo" (S-010, primera parte) |
 | Clientes, Personas, Empresa | Datos base; contrataciones por persona; dar acceso de socio y reenviar la invitación a quien no la ha aceptado |
 | Configuración | Feriados, tasas de cargas y parámetros de jornada, todos con fecha |
 
@@ -87,7 +88,7 @@ tests/, e2e/    Vitest y Playwright
 | [docs/requisitos-reunion.md](docs/requisitos-reunion.md) | Lo que pidieron los socios en la reunión, comparado con el handoff |
 | [docs/preguntas-y-supuestos.md](docs/preguntas-y-supuestos.md) | **Preguntas abiertas y los supuestos tomados mientras tanto. Empezar por aquí al revisar.** |
 | [docs/roadmap.md](docs/roadmap.md) | Orden de construcción propuesto |
-| [docs/modulos/](docs/modulos/) | Ideas por módulo: planilla y horas, recordatorios, clientes y contratos, costos por trabajo |
+| [docs/modulos/](docs/modulos/) | Ideas por módulo: planilla y horas, recordatorios, clientes y contratos, costos por trabajo, reportes de servicio |
 | [docs/reglas-de-negocio/legislacion-laboral-cr.md](docs/reglas-de-negocio/legislacion-laboral-cr.md) | Reglas laborales de Costa Rica que tiene que validar la contadora |
 | [docs/adr/](docs/adr/) | Decisiones de arquitectura |
 | [docs/fuentes/](docs/fuentes/) | Fuentes originales: el handoff de diseño y la transcripción de la reunión |

@@ -24,6 +24,12 @@ service_contracts (client_id, end_client_id null, site_id null, quote_id null,
 - Al crear el contrato, la app **propone** las fechas de las visitas según la frecuencia y crea los trabajos `programado`. El socio puede moverlas.
 - **Supuesto de MVP**: no se crea esta tabla todavía. Al aceptar una cotización, la acción "crear visitas" de S-010 recibe una frecuencia y una cantidad, y crea los trabajos `programado`. Con eso ya hay calendario y no se toca el esquema.
 
+## De cotización a trabajo (reunión del 7 dic)
+
+R28: en S-010, al aceptar una cotización con un check, se crea el trabajo con los datos de la cotización (cliente, cliente final, descripción, monto). La cuadrilla se asigna después, en el trabajo. Una cotización puede tener varios trabajos (Q8.2).
+
+R29: un cliente que solo tiene cotizaciones sería un **prospecto**, que "pasa a clientes" cuando se acepta una cotización. Se propone calcularlo, sin guardarlo (Q8.1, sin construir).
+
 ## Calendario de visitas
 
 - Es una vista (mes o lista) de los `jobs` con fecha, y muestra los `programado` y los `realizado`. **No es un calendario de citas**: no tiene eventos sueltos, solo trabajos.

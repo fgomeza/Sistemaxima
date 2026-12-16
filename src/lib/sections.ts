@@ -1,4 +1,4 @@
-import { Briefcase, Building2, Clock, Contact, Home, Settings, Users, Wallet } from 'lucide-react';
+import { Briefcase, Building2, Clock, Contact, FileText, Home, Settings, Users, Wallet } from 'lucide-react';
 
 // The app's main sections: the nav shows them and the app shell preloads them all at startup,
 // so the two lists can't drift apart. Plain module: shared by client components and tests.
@@ -11,6 +11,7 @@ export const MAIN_SECTIONS = [
 ] as const;
 
 export const MORE_SECTIONS = [
+  { href: '/cotizaciones', label: 'Cotizaciones', icon: FileText },
   { href: '/clientes', label: 'Clientes', icon: Contact },
   { href: '/personas', label: 'Personas', icon: Users },
   { href: '/empresa', label: 'Empresa', icon: Building2 },

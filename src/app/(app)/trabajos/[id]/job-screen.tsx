@@ -26,6 +26,11 @@ export function JobScreen() {
               description={`${job.client?.name ?? ''}${job.end_client ? ` → ${job.end_client.name}` : ''} · ${formatDate(job.scheduled_date)}`}
               actions={
                 <>
+                  {job.quote && (
+                    <LinkButton variant="ghost" href={`/cotizaciones/${job.quote.id}`}>
+                      Cotización {job.quote.quote_number}
+                    </LinkButton>
+                  )}
                   <Badge tone={STATUS_TONE[job.status] ?? 'slate'} className="self-center">{job.status}</Badge>
                   <LinkButton href={`/horas?fecha=${job.scheduled_date}&trabajo=${job.id}`}>Registrar horas</LinkButton>
                 </>

@@ -60,7 +60,7 @@ export async function getClient(id: string) {
 }
 
 const JOB_SELECT =
-  '*, client:clients!jobs_client_id_fkey(id, name), end_client:clients!jobs_end_client_id_fkey(id, name)';
+  '*, client:clients!jobs_client_id_fkey(id, name), end_client:clients!jobs_end_client_id_fkey(id, name), quote:quotes!jobs_quote_id_fkey(id, quote_number)';
 
 export async function listJobs(opts: { from?: string; to?: string; status?: string; clientId?: string } = {}) {
   const supabase = await founderClient();

@@ -1,5 +1,6 @@
 import 'server-only';
 import { getInviteStatus } from '../queries/auth';
+import { listQuotesWithTotals } from './quotes';
 import { getClient, getCompany, getPerson, getRole, listClients, listEmployments, listJobs, listPeople } from '../queries/core';
 
 // S-011 clients. Q3.4: one client per site for now.
@@ -10,7 +11,8 @@ export async function getClientsView(search?: string) {
 export async function getClientView(id: string) {
   const client = await getClient(id);
   if (!client) return null;
-  return { client, jobs: await listJobs({ clientId: id }) };
+  const [jobs, quotes] = await Promise.all([listJobs({ clientId: id }), listQuotesWithTotals({ clientId: id })]);
+  return { client, jobs, quotes };
 }
 
 // S-013

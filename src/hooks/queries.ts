@@ -10,6 +10,7 @@ import { SECTION_HREFS } from '@/lib/sections';
 import type { HomeView, SessionView } from '@/server/views/home';
 import type { EntryView, HoursView } from '@/server/views/hours';
 import type { JobDetailView, JobsView, NewJobView } from '@/server/views/jobs';
+import type { NewQuoteView, QuotesView, QuoteView } from '@/server/views/quotes';
 import type { ClientsView, ClientView, CompanyView, PeopleView, PersonView } from '@/server/views/directory';
 import type { CalculatorView, HolidaysView, PayrollSettingsView, PayrollView, RatesView } from '@/server/views/payroll';
 
@@ -35,6 +36,9 @@ export const views = {
   jobs: (vista: JobView) => def<JobsView>(['trabajos', vista], `/api/trabajos${qs({ vista })}`, true),
   newJob: () => def<NewJobView>(['trabajos-nuevo'], '/api/trabajos/nuevo'),
   job: (id: string) => def<JobDetailView>(['trabajo', id], `/api/trabajos/${id}`),
+  quotes: (q: string) => def<QuotesView>(['cotizaciones', q], `/api/cotizaciones${qs({ q })}`, true),
+  newQuote: () => def<NewQuoteView>(['cotizaciones-nueva'], '/api/cotizaciones/nueva'),
+  quote: (id: string) => def<QuoteView>(['cotizacion', id], `/api/cotizaciones/${id}`),
   clients: (q: string) => def<ClientsView>(['clientes', q], `/api/clientes${qs({ q })}`, true),
   client: (id: string) => def<ClientView>(['cliente', id], `/api/clientes/${id}`),
   people: () => def<PeopleView>(['personas'], '/api/personas'),
@@ -75,6 +79,8 @@ export function sectionView(href: string): ViewDef<unknown> | null {
       return views.jobs('proximos');
     case '/planilla':
       return views.payroll(reportPeriod({}));
+    case '/cotizaciones':
+      return views.quotes('');
     case '/clientes':
       return views.clients('');
     case '/personas':

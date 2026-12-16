@@ -7,7 +7,7 @@ import { queryWrapper } from './query-wrapper';
 const router = vi.hoisted(() => ({ prefetch: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
-const SECTIONS = ['/', '/horas', '/trabajos', '/planilla', '/clientes', '/personas', '/empresa', '/configuracion'];
+const SECTIONS = ['/', '/horas', '/trabajos', '/planilla', '/cotizaciones', '/clientes', '/personas', '/empresa', '/configuracion'];
 
 function Preloader() {
   usePreloadSections();

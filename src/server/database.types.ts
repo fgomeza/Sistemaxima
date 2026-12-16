@@ -205,6 +205,7 @@ export type Database = {
       jobs: {
         Row: {
           id: string;
+          quote_id: string | null;
           client_id: string;
           end_client_id: string | null;
           title: string;
@@ -220,6 +221,7 @@ export type Database = {
         };
         Insert: {
           id?: string;
+          quote_id?: string | null;
           client_id: string;
           end_client_id?: string | null;
           title: string;
@@ -235,6 +237,7 @@ export type Database = {
         };
         Update: {
           id?: string;
+          quote_id?: string | null;
           client_id?: string;
           end_client_id?: string | null;
           title?: string;
@@ -251,6 +254,108 @@ export type Database = {
         Relationships: [
           { foreignKeyName: 'jobs_client_id_fkey'; columns: ['client_id']; isOneToOne: false; referencedRelation: 'clients'; referencedColumns: ['id'] },
           { foreignKeyName: 'jobs_end_client_id_fkey'; columns: ['end_client_id']; isOneToOne: false; referencedRelation: 'clients'; referencedColumns: ['id'] },
+          { foreignKeyName: 'jobs_quote_id_fkey'; columns: ['quote_id']; isOneToOne: false; referencedRelation: 'quotes'; referencedColumns: ['id'] },
+        ];
+      };
+      quote_number_counters: {
+        Row: { id: string; year: number; last_number: number; created_at: string; updated_at: string };
+        Insert: { id?: string; year: number; last_number?: number; created_at?: string; updated_at?: string };
+        Update: { id?: string; year?: number; last_number?: number; created_at?: string; updated_at?: string };
+        Relationships: [];
+      };
+      quotes: {
+        Row: {
+          id: string;
+          quote_number: string;
+          client_id: string;
+          end_client_id: string | null;
+          contact_name: string | null;
+          quote_date: string;
+          valid_until: string | null;
+          currency: string;
+          vat_rate: number;
+          status: string;
+          description: string | null;
+          terms: string | null;
+          follow_up_date: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          quote_number?: string;
+          client_id: string;
+          end_client_id?: string | null;
+          contact_name?: string | null;
+          quote_date: string;
+          valid_until?: string | null;
+          currency?: string;
+          vat_rate?: number;
+          status?: string;
+          description?: string | null;
+          terms?: string | null;
+          follow_up_date?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          quote_number?: string;
+          client_id?: string;
+          end_client_id?: string | null;
+          contact_name?: string | null;
+          quote_date?: string;
+          valid_until?: string | null;
+          currency?: string;
+          vat_rate?: number;
+          status?: string;
+          description?: string | null;
+          terms?: string | null;
+          follow_up_date?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: 'quotes_client_id_fkey'; columns: ['client_id']; isOneToOne: false; referencedRelation: 'clients'; referencedColumns: ['id'] },
+          { foreignKeyName: 'quotes_end_client_id_fkey'; columns: ['end_client_id']; isOneToOne: false; referencedRelation: 'clients'; referencedColumns: ['id'] },
+        ];
+      };
+      quote_items: {
+        Row: {
+          id: string;
+          quote_id: string;
+          line_number: number;
+          description: string;
+          quantity: number;
+          unit: string | null;
+          unit_price: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          quote_id: string;
+          line_number: number;
+          description: string;
+          quantity?: number;
+          unit?: string | null;
+          unit_price: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          quote_id?: string;
+          line_number?: number;
+          description?: string;
+          quantity?: number;
+          unit?: string | null;
+          unit_price?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: 'quote_items_quote_id_fkey'; columns: ['quote_id']; isOneToOne: false; referencedRelation: 'quotes'; referencedColumns: ['id'] },
         ];
       };
       job_workers: {
@@ -470,6 +575,10 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       is_founder: { Args: never; Returns: boolean };
+      accept_quote: {
+        Args: { p_quote_id: string; p_scheduled_date: string; p_start_time: string | null; p_amount: number | null };
+        Returns: string;
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

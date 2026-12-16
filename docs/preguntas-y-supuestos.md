@@ -429,6 +429,73 @@ PR-001 división del turno por fecha (cruce de medianoche) · PR-002 clasificaci
 
 ---
 
+## Ronda 8: Reunión del 7 dic 2026 (cotización → trabajo y reportes)
+
+Origen: [requisitos-reunion-2026-12-07](requisitos-reunion-2026-12-07.md). Fran decidió el 2026-12-15 **construir los reportes con fotos** (R31). Es una excepción aprobada a AR-003: las fotos de los reportes de servicio son el segundo tipo de archivo permitido, además del archivo de la cotización de proveedor.
+
+❓ **Q8.1** - **¿"Prospecto" se calcula y no se guarda?**: R29, `00:28–01:53`: al aceptar la cotización, el cliente "pasa a clientes".
+
+➡️ Sí. Un cliente es **prospecto** si no tiene ninguna cotización `aceptada` ni ningún trabajo. Es un estado derivado y no se guarda (AGENTS.md). La lista de clientes puede filtrar "Clientes / Prospectos". **No se construye todavía**: hay que confirmarlo.
+*Confirma: Fran* · ⏳
+
+---
+
+❓ **Q8.2** - **¿"Aceptar y crear trabajo" crea un solo trabajo, y las visitas múltiples quedan para después?**: R28. Q3.1 habla de crear varias visitas con una frecuencia.
+
+➡️ Sí. El botón marca la cotización como `aceptada` y crea **un** trabajo `programado` con la fecha y la hora que se indican. Para más visitas, se crean más trabajos desde la misma cotización (el botón sigue disponible mientras la cotización esté aceptada). La versión con frecuencia (Q3.1, Q3.2) viene después.
+*Confirma: Fran* · ⏳
+
+---
+
+❓ **Q8.3** - **¿El monto del trabajo se propone con el total de la cotización, IVA incluido, y se puede editar?**: El handoff dice que `jobs.amount` lleva el IVA incluido, pero el formulario de trabajos dice "Monto cobrado (sin IVA)".
+
+➡️ Sí. Se propone el **total con IVA** (DR-015), en la moneda de la cotización, como dice el handoff. **Hay que corregir la etiqueta** "(sin IVA)" del formulario de trabajos, o el handoff.
+*Confirma: Fran* · ⏳
+
+---
+
+❓ **Q8.4** - **¿Cuáles son los 7 apartados de la plantilla de reporte real?**: `12:48–13:20`: se entiende "siete apartados" y que el primero es la información general del cliente (contacto, frecuencia, un porcentaje).
+
+➡️ Sin supuesto. Hace falta una plantilla real, sin datos personales, para diseñar los apartados. Mientras tanto, el diseño admite apartados libres de tipo texto, datos del cliente o fotos.
+*Confirma: Fran* · ⏳
+
+---
+
+❓ **Q8.5** - **¿Las plantillas son por cliente, con la opción de una plantilla general?**: `08:08–08:13`: "una plantilla que ya la tengo de un cliente".
+
+➡️ Sí. `report_templates.client_id` es opcional: si está vacío, la plantilla es general. Cuando exista `service_types` (Q4.2), se puede agregar una plantilla por tipo de servicio.
+*Confirma: Fran* · ⏳
+
+---
+
+❓ **Q8.6** - **¿Un reporte lleva como máximo 36 fotos (6 páginas de 3 × 2), reducidas en el navegador antes de subirlas?**:
+
+➡️ Sí. Así se controla el espacio de Storage.
+*Confirma: Fran* · ⏳
+
+---
+
+❓ **Q8.7** - **¿Los reportes solo los ven los socios?**: Los trabajadores todavía no entran a la app (fase 7).
+
+➡️ Sí. Hay RLS y una política de Storage solo para socios.
+*Confirma: Fran* · ⏳
+
+---
+
+❓ **Q8.8** - **¿El PDF del reporte se genera cuando se pide, igual que el de las cotizaciones (AR-005), y no se guarda?**:
+
+➡️ Sí. Lo que se guarda son los apartados y las fotos. Si se necesita una copia exacta de lo que se envió, se descarga y se manda por correo o chat.
+*Confirma: Fran* · ⏳
+
+---
+
+❓ **Q8.9** - **¿Una cotización se edita solo mientras está `borrador` o `enviada`, y solo pasa a `aceptada` con "Aceptar y crear trabajo"?**: R28 dice que la cotización "no es final" hasta que se acepta. S-010 propone, para cambiar una cotización enviada, crear una nueva que reemplace a la anterior (`replaces_quote_id`, *candidate*, todavía sin construir).
+
+➡️ Sí. Mientras la revisión no exista, se puede editar una cotización `enviada`. Una `aceptada`, `rechazada` o `reemplazada` queda de solo lectura. Así un trabajo nunca apunta a una cotización que cambió después de aceptada.
+*Confirma: Fran* · ⏳
+
+---
+
 ## Anexo A: Preguntas abiertas del handoff (§9) y dónde quedaron
 
 | Pregunta del handoff | Dónde |

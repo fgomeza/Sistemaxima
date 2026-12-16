@@ -177,3 +177,48 @@ export const reportParamsSchema = z.object({
   hasta: z.string().refine(isValidDate).optional(),
   persona: uuid.optional(),
 });
+
+// S-010 client quotes.
+export const quoteSchema = z
+  .object({
+    client_id: uuid,
+    end_client_id: uuid.optional().transform((v) => v ?? null),
+    contact_name: optionalText,
+    quote_date: date('La fecha'),
+    valid_until: optionalDate,
+    currency,
+    vat_rate: z.coerce.number({ error: 'El IVA debe ser un número.' }).min(0).max(100),
+    description: optionalText,
+    terms: optionalText,
+    follow_up_date: optionalDate,
+  })
+  .refine((v) => v.end_client_id !== v.client_id, {
+    path: ['end_client_id'],
+    message: 'El cliente final no puede ser el mismo cliente.',
+  })
+  .refine((v) => !v.valid_until || v.valid_until >= v.quote_date, {
+    path: ['valid_until'],
+    message: '"Válida hasta" no puede ser anterior a la fecha.',
+  });
+
+/** Lines of a quote, saved together in their order. unit_price is negative on a discount line. */
+export const quoteItemsSchema = z
+  .array(
+    z.object({
+      description: z.string().trim().min(1, 'Cada línea necesita una descripción.').max(2000),
+      quantity: z.coerce.number().gt(0, 'La cantidad debe ser mayor que 0.').max(99_999_999),
+      unit: z.string().trim().max(50).nullable(),
+      unit_price: z.coerce.number().min(-999_999_999_999).max(999_999_999_999),
+    }),
+  )
+  .max(100);
+
+// 'aceptada' is set only by acceptQuote, which also creates the job (R28).
+export const quoteStatusSchema = z.enum(['borrador', 'enviada', 'rechazada']);
+
+/** R28: the visit created when a quote is accepted. */
+export const acceptQuoteSchema = z.object({
+  scheduled_date: date('La fecha'),
+  start_time: time.optional().transform((v) => v ?? null),
+  amount: money('El monto').optional().transform((v) => v ?? null),
+});
