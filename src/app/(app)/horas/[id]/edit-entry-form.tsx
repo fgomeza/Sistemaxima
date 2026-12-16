@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/card';
 import { Checkbox, Field, Input, Select, Textarea } from '@/components/ui/form';
+import { TimeField } from '@/components/ui/time-field';
 import { errorsOf, FormMessage, SubmitButton } from '@/components/ui/form-status';
 import { useFormAction } from '@/hooks/use-form-action';
 import type { Database } from '@/server/database.types';
@@ -34,10 +35,10 @@ export function EditEntryForm({ entry, jobs }: { entry: Entry; jobs: { id: strin
           )}
         </Field>
         <Field label="Entrada" name="start_time" errors={errors}>
-          {(p) => <Input {...p} type="time" defaultValue={entry.start_time?.slice(0, 5) ?? ''} />}
+          {(p) => <TimeField {...p} label="Entrada" defaultValue={entry.start_time} />}
         </Field>
         <Field label="Salida" name="end_time" errors={errors}>
-          {(p) => <Input {...p} type="time" defaultValue={entry.end_time?.slice(0, 5) ?? ''} />}
+          {(p) => <TimeField {...p} label="Salida" defaultValue={entry.end_time} />}
         </Field>
         <Field label="Descanso (min)" name="break_minutes" errors={errors}>
           {(p) => <Input {...p} type="number" min="0" max="720" defaultValue={entry.break_minutes} />}

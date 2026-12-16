@@ -1,4 +1,5 @@
 import 'server-only';
+import type { TimeFormat } from '@/domain/time-of-day';
 import { founderClient } from '../session';
 
 type Result<D> = { data: D; error: { message: string } | null };
@@ -124,4 +125,11 @@ export async function listCrewsForJobs(jobIds: string[]): Promise<Record<string,
   const out: Record<string, string[]> = {};
   for (const r of rows) (out[r.job_id] ??= []).push(r.person_id);
   return out;
+}
+
+/** Q9.4: the user's time format; 24 h until they save one. RLS returns only their own row. */
+export async function getTimeFormat(userId: string): Promise<TimeFormat> {
+  const supabase = await founderClient();
+  const row = maybe(await supabase.from('user_settings').select('time_format').eq('auth_user_id', userId).maybeSingle());
+  return row?.time_format === '12h' ? '12h' : '24h';
 }

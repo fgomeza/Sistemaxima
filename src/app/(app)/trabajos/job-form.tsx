@@ -1,6 +1,7 @@
 'use client';
 import { Card } from '@/components/ui/card';
 import { Field, Input, Select, Textarea } from '@/components/ui/form';
+import { TimeField } from '@/components/ui/time-field';
 import { errorsOf, FormMessage, SubmitButton } from '@/components/ui/form-status';
 import { useFormAction } from '@/hooks/use-form-action';
 import type { Database } from '@/server/database.types';
@@ -70,7 +71,7 @@ export function JobForm({
           {(p) => <Input {...p} type="date" defaultValue={job?.scheduled_date ?? defaults?.scheduled_date ?? ''} required />}
         </Field>
         <Field label="Hora de inicio" name="start_time" errors={errors} hint="Se propone como hora de entrada de la cuadrilla.">
-          {(p) => <Input {...p} type="time" defaultValue={job?.start_time?.slice(0, 5) ?? ''} />}
+          {(p) => <TimeField {...p} label="Hora de inicio" defaultValue={job?.start_time} />}
         </Field>
         <Field label="Monto cobrado (sin IVA)" name="amount" errors={errors}>
           {(p) => <Input {...p} type="number" inputMode="decimal" min="0" step="0.01" defaultValue={job?.amount ?? ''} />}

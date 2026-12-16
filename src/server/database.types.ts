@@ -571,6 +571,31 @@ export type Database = {
         Relationships: [
         ];
       };
+      user_settings: {
+        Row: {
+          id: string;
+          auth_user_id: string;
+          time_format: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          auth_user_id: string;
+          time_format?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          auth_user_id?: string;
+          time_format?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+        ];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {

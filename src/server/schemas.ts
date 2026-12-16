@@ -222,3 +222,8 @@ export const acceptQuoteSchema = z.object({
   start_time: time.optional().transform((v) => v ?? null),
   amount: money('El monto').optional().transform((v) => v ?? null),
 });
+
+// Q9.4: the user's own preferences (Configuración → Mis preferencias).
+export const userSettingsSchema = z.object({
+  time_format: z.enum(['24h', '12h'], { error: 'Formato no válido.' }),
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { PayrollReport } from '@/domain/payroll/report';
-import { EXPORT_COLUMNS, reportToCsv, reportToRows } from '@/lib/payroll-export';
+import type { PayrollReport, PricedEntry } from '@/domain/payroll/report';
+import { EXPORT_COLUMNS, reportToCsv, reportToRows, SHIFT_COLUMNS, shiftRows } from '@/lib/payroll-export';
 
 const report: PayrollReport = {
   from: '2026-03-01',
@@ -55,5 +55,19 @@ describe('Q2.10 payroll export', () => {
     const csv = reportToCsv(report);
     expect(csv.startsWith('﻿Persona,')).toBe(true);
     expect(csv).toContain('"Pérez, ""Uno"""');
+  });
+});
+
+describe('Q9.4 the export keeps 24 h, whatever the user sees on screen', () => {
+  it('writes shift times as HH:MM in 24 h', () => {
+    const night = {
+      entry: { workDate: '2026-03-02', startTime: '20:00:00', endTime: '04:00:00', breakMinutes: 0 },
+      pay: { shift: { jornada: 'nocturna', workedMinutes: 480, overtimeMinutes: 120, nightMinutes: 480 }, doubleDayMinutes: 0, grossPay: 20000 },
+      currency: 'CRC',
+    } as unknown as PricedEntry;
+    const rows = shiftRows({ ...report, rows: [{ ...report.rows[0], entries: [night] }] });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveLength(SHIFT_COLUMNS.length);
+    expect(rows[0].slice(0, 4)).toEqual(['Pérez, "Uno"', '2026-03-02', '20:00', '04:00']);
   });
 });

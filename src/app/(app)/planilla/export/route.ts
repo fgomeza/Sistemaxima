@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs';
 import type { NextRequest } from 'next/server';
-import { EXPORT_COLUMNS, reportToCsv, reportToRows } from '@/lib/payroll-export';
+import { EXPORT_COLUMNS, reportToCsv, reportToRows, SHIFT_COLUMNS, shiftRows } from '@/lib/payroll-export';
 import { getPayrollReport } from '@/server/queries/payroll';
 import { reportPeriod } from '@/lib/report-period';
 
@@ -37,26 +37,9 @@ export async function GET(request: NextRequest) {
   });
 
   const detail = wb.addWorksheet('Turnos');
-  const dh = detail.addRow(['Persona', 'Fecha', 'Entrada', 'Salida', 'Descanso (min)', 'Jornada', 'Horas', 'Extra', 'Nocturnas', 'Feriado/descanso', 'Bruto', 'Moneda']);
+  const dh = detail.addRow([...SHIFT_COLUMNS]);
   dh.font = { bold: true };
-  for (const row of report.rows) {
-    for (const p of row.entries) {
-      detail.addRow([
-        row.personName,
-        p.entry.workDate,
-        p.entry.startTime?.slice(0, 5) ?? '',
-        p.entry.endTime?.slice(0, 5) ?? '',
-        p.entry.breakMinutes,
-        p.pay.shift.jornada,
-        Math.round((p.pay.shift.workedMinutes / 60) * 100) / 100,
-        Math.round((p.pay.shift.overtimeMinutes / 60) * 100) / 100,
-        Math.round((p.pay.shift.nightMinutes / 60) * 100) / 100,
-        Math.round((p.pay.doubleDayMinutes / 60) * 100) / 100,
-        Math.round(p.pay.grossPay * 100) / 100,
-        p.currency,
-      ]);
-    }
-  }
+  for (const r of shiftRows(report)) detail.addRow(r);
   detail.columns.forEach((c, i) => (c.width = i === 0 ? 28 : 12));
 
   const buffer = await wb.xlsx.writeBuffer();

@@ -3,11 +3,13 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Card, PageHeader } from '@/components/ui/card';
 import { Checkbox, Field, Input } from '@/components/ui/form';
+import { TimeField } from '@/components/ui/time-field';
 import { QueryView } from '@/components/ui/query-view';
 import { calculateShift, type CalculatorResult } from '@/domain/payroll/calculator';
 import type { Jornada, PayrollPolicy } from '@/domain/payroll/policy';
 import { useView, views } from '@/hooks/queries';
-import { formatMinutesAsHours, formatMoney } from '@/lib/format';
+import { formatMinutesAsHours, formatMoney, formatTimeOfDay } from '@/lib/format';
+import { useTimeFormat } from '@/hooks/use-time-format';
 
 const JORNADA_LABEL: Record<Jornada, string> = { diurna: 'Diurna', mixta: 'Mixta', nocturna: 'Nocturna' };
 
@@ -48,10 +50,10 @@ function Calculator({ workDate, policy }: { workDate: string; policy: PayrollPol
       <Card>
         <div className="grid gap-3 sm:grid-cols-4 sm:items-end">
           <Field label="Entrada" name="entrada">
-            {(p) => <Input {...p} type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />}
+            {(p) => <TimeField {...p} label="Entrada" value={startTime || null} onChange={(v) => setStartTime(v ?? '')} />}
           </Field>
           <Field label="Salida" name="salida">
-            {(p) => <Input {...p} type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />}
+            {(p) => <TimeField {...p} label="Salida" value={endTime || null} onChange={(v) => setEndTime(v ?? '')} />}
           </Field>
           <Field label="Salario por hora" name="salario">
             {(p) => (
@@ -68,10 +70,11 @@ function Calculator({ workDate, policy }: { workDate: string; policy: PayrollPol
 
 /** The sheet's summary (B53:D62), in its order and with its labels. */
 function Summary({ r }: { r: CalculatorResult }) {
+  const timeFormat = useTimeFormat();
   const crc = (n: number) => formatMoney(n, 'CRC');
   const rows: [label: string, value: string, amount?: string][] = [
-    ['Inicio de jornada', r.startTime],
-    ['Fin de jornada', r.endTime],
+    ['Inicio de jornada', formatTimeOfDay(r.startTime, timeFormat)],
+    ['Fin de jornada', formatTimeOfDay(r.endTime, timeFormat)],
     ['Total de horas', formatMinutesAsHours(r.totalMinutes)],
     ['Horas regulares', formatMinutesAsHours(r.regularMinutes), crc(r.regularPay)],
     ['Horas extras', formatMinutesAsHours(r.overtimeMinutes), crc(r.overtimePay)],

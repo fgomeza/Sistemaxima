@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/form';
+import { TimeField } from '@/components/ui/time-field';
 import { errorsOf, FormMessage, SubmitButton } from '@/components/ui/form-status';
 import { useFormAction } from '@/hooks/use-form-action';
 import { acceptQuote } from '@/server/actions/quotes';
@@ -27,7 +28,7 @@ export function AcceptQuote({ quoteId, accepted, total }: { quoteId: string; acc
             {(p) => <Input {...p} type="date" required />}
           </Field>
           <Field label="Hora de inicio" name="start_time" errors={errors}>
-            {(p) => <Input {...p} type="time" />}
+            {(p) => <TimeField {...p} label="Hora de inicio" />}
           </Field>
           <Field label="Monto del trabajo (con IVA)" name="amount" errors={errors}>
             {(p) => <Input {...p} type="number" inputMode="decimal" min="0" step="0.01" defaultValue={total} />}

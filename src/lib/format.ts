@@ -1,5 +1,6 @@
 // Display formatting for Costa Rica (UI in Spanish).
 import type { Currency } from '@/domain/money';
+import { toTimeParts, type TimeFormat } from '@/domain/time-of-day';
 
 const moneyFormats: Record<Currency, Intl.NumberFormat> = {
   CRC: new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC', maximumFractionDigits: 2 }),
@@ -33,8 +34,17 @@ export function formatDate(date: string | null | undefined): string {
   return dateFormat.format(new Date(`${date}T00:00:00Z`));
 }
 
-export function formatTimeOfDay(time: string | null | undefined): string {
-  return time ? time.slice(0, 5) : '—';
+/** A stored time ('HH:MM[:SS]') in the user's format (Q9.4): '07:30' or '7:30 AM'. */
+export function formatTimeOfDay(time: string | null | undefined, format: TimeFormat = '24h'): string {
+  if (!time) return '—';
+  if (format === '24h') return time.slice(0, 5);
+  const { hour, minute, period } = toTimeParts(time, '12h');
+  return `${hour}:${minute} ${period === 'pm' ? 'PM' : 'AM'}`;
+}
+
+/** A shift's start and end: '07:30–16:00', or '7:30 AM – 4:00 PM' (spaced, so 12 h stays readable). */
+export function formatTimeRange(start: string | null | undefined, end: string | null | undefined, format: TimeFormat): string {
+  return `${formatTimeOfDay(start, format)}${format === '24h' ? '–' : ' – '}${formatTimeOfDay(end, format)}`;
 }
 
 export const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];

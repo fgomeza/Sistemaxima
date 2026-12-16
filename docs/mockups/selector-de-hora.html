@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selector de hora: dos campos</title>
+<style>
+  :root {
+    --brand-50: #eef7f6; --brand-100: #d5ecea; --brand-600: #0f766e; --brand-700: #115e59; --brand-800: #134e4a;
+    --slate-50: #f8fafc; --slate-100: #f1f5f9; --slate-200: #e2e8f0; --slate-300: #cbd5e1; --slate-400: #94a3b8;
+    --slate-500: #64748b; --slate-600: #475569; --slate-700: #334155; --slate-900: #0f172a; --red-700: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--slate-900); background: var(--slate-50); line-height: 1.45; }
+  code { font-size: .92em; background: var(--slate-100); padding: 1px 4px; border-radius: 4px; }
+  header.top { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--slate-200); }
+  .top-inner { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  .top h1 { font-size: 18px; margin: 0; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+  .intro { max-width: 760px; color: var(--slate-700); }
+  .intro p { margin: 0 0 10px; }
+  .seg { display: inline-flex; border: 1px solid var(--slate-300); border-radius: 10px; overflow: hidden; background: #fff; }
+  .seg button { white-space: nowrap; border: 0; background: transparent; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; color: var(--slate-700); min-height: 40px; }
+  .seg button[aria-pressed="true"] { background: var(--brand-600); color: #fff; font-weight: 600; }
+  .seg.small button { padding: 6px 10px; min-height: 36px; font-size: 13px; }
+  .seg.invalid { border-color: var(--red-700); box-shadow: 0 0 0 3px #fee2e2; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 20px; margin-top: 24px; }
+  .card { background: #fff; border: 1px solid var(--slate-200); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .card h2 { margin: 0; font-size: 16px; }
+  .card .desc { margin: 0; font-size: 14px; color: var(--slate-600); }
+  .stage { background: var(--slate-50); border: 1px dashed var(--slate-300); border-radius: 12px; padding: 16px; display: flex; justify-content: center; }
+  ul.pc { margin: 0; padding-left: 18px; font-size: 13px; color: var(--slate-700); }
+  ul.pc li.pro::marker { content: "+  "; color: var(--brand-600); font-weight: 700; }
+  ul.pc li.con::marker { content: "−  "; color: var(--red-700); font-weight: 700; }
+  .lbl { display: block; font-size: 14px; font-weight: 500; color: var(--slate-700); margin-bottom: 4px; }
+  .control { display: block; width: 100%; border-radius: 8px; border: 1px solid var(--slate-300); background: #fff; padding: 0 12px; height: 44px; font: inherit; color: var(--slate-900); }
+  .control:focus { outline: none; border-color: var(--brand-600); box-shadow: 0 0 0 3px var(--brand-100); }
+  .control.invalid { border-color: var(--red-700); }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .btn { border: 1px solid var(--slate-300); background: #fff; border-radius: 8px; min-height: 44px; min-width: 44px; padding: 0 12px; font: inherit; cursor: pointer; color: var(--slate-900); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn:hover { background: var(--slate-100); }
+  .btn.primary { background: var(--brand-600); color: #fff; border-color: var(--brand-600); font-weight: 600; }
+
+  /* Phone frame with the hours form */
+  .phone { width: 360px; max-width: 100%; background: #fff; border: 1px solid var(--slate-300); border-radius: 24px; padding: 16px 14px 18px; }
+  .phone .title { font-weight: 600; }
+  .phone .sub { font-size: 13px; color: var(--slate-500); margin-bottom: 12px; }
+  .person { border: 1px solid var(--slate-200); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .person .name { font-weight: 600; }
+  .cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .save { margin-top: 14px; width: 100%; }
+  .result { font-size: 13px; margin-top: 8px; min-height: 20px; color: var(--slate-700); }
+  .result.bad { color: var(--red-700); }
+
+  /* Time field (option 2, normal height). One grid so everything lines up:
+     row 1: hour | : | minutes | AM/PM (empty space in 24 h)
+     row 2: Ahora (under hour : minutes) | Lista (under AM/PM) */
+  .tf-grid { display: grid; grid-template-columns: 40px 10px 40px 38px; column-gap: 4px; row-gap: 6px; align-items: center; }
+  .part { height: 44px; font-size: 18px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; padding: 0; }
+  .colon { font-size: 18px; font-weight: 600; text-align: center; }
+  .ap-seg { flex-direction: column; width: 38px; height: 44px; border-radius: 8px; }
+  .seg.ap-seg button { min-height: 0; height: 50%; padding: 0; font-size: 11px; }
+  .ap-space { height: 44px; }
+  .tf-grid .now { grid-column: 1 / 4; min-height: 32px; font-size: 13px; padding: 0 6px; }
+  .tf-grid .list { grid-column: 4; min-width: 0; width: 38px; min-height: 32px; padding: 0; }
+  .err { font-size: 12px; color: var(--red-700); min-height: 16px; margin-top: 2px; }
+
+  /* List picker: centered window */
+  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,.55); display: grid; place-items: center; padding: 16px; }
+  .dialog { background: #fff; border-radius: 20px; width: min(420px, 100%); padding: 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 64px rgba(15,23,42,.35); }
+  .dialog-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .dialog-head h3 { margin: 0; font-size: 18px; }
+  .dialog-head .preview { font-size: 22px; font-weight: 600; color: var(--brand-700); font-variant-numeric: tabular-nums; }
+  .dialog-foot { display: flex; gap: 8px; }
+  .dialog-foot .btn { flex: 1; }
+  @media (max-width: 600px) {
+    .overlay { padding: 12px; }
+    .dialog { width: 100%; min-height: 78vh; justify-content: space-between; }
+    .dialog .wheels { flex: 1; align-items: center; }
+  }
+  .wheels { position: relative; display: flex; justify-content: center; gap: 4px; background: #fff; border: 1px solid var(--slate-300); border-radius: 14px; padding: 0 10px; }
+  .wheel-box { position: relative; display: flex; gap: 4px; }
+  .wheel-box::before { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: var(--ih); margin-top: calc(var(--ih) / -2); background: var(--brand-50); border-radius: 8px; pointer-events: none; }
+  .wheel { position: relative; height: calc(var(--ih) * 5); width: 76px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); outline: none; border-radius: 8px; }
+  .wheel:focus-visible { box-shadow: inset 0 0 0 2px var(--brand-600); }
+  .wheel::-webkit-scrollbar { display: none; }
+  .wheel div { height: var(--ih); display: grid; place-items: center; scroll-snap-align: center; font-size: 26px; font-variant-numeric: tabular-nums; color: var(--slate-500); cursor: pointer; }
+  .wheel div.on { color: var(--slate-900); font-weight: 600; }
+  .wheel .pad { scroll-snap-align: none; cursor: default; }
+  .wheel.ap-wheel { width: 70px; }
+  .wheel.ap-wheel div { font-size: 20px; }
+  .wheel-sep { align-self: center; font-size: 26px; font-weight: 600; z-index: 1; }
+
+  section.notes { margin-top: 40px; max-width: 860px; color: var(--slate-700); }
+  section.notes h2 { font-size: 18px; color: var(--slate-900); }
+  section.notes li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <h1>Selector de hora: dos campos</h1>
+    <div style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--slate-600)">
+      Formato del usuario
+      <div class="seg" id="fmt">
+        <button type="button" data-f="24" aria-pressed="true">24 horas</button>
+        <button type="button" data-f="12" aria-pressed="false">12 horas</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <p>El selector de dos campos (2b) dentro del formulario de Registrar horas, a la altura normal de los campos de la app. Los campos empiezan vacíos. En 12 h no hay AM ni PM elegido: al tocar <b>Guardar</b> sin elegir, el formulario lo pide. Las ruedas de <b>Lista</b> dan la vuelta (23 → 00, 59 → 00) y empiezan en la hora actual si el campo está vacío.</p>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <h2>Tamaño normal de la app</h2>
+      <p class="desc">Hora y minutos con AM/PM al lado; debajo, <b>Ahora</b> mide lo mismo que las dos casillas y el botón de lista queda bajo AM/PM. En 24 h el lugar de AM/PM queda vacío, así el campo tiene el mismo ancho en los dos formatos. Descanso va en su propia fila. Cambie el formato arriba para comparar.</p>
+      <div class="stage"><div class="phone"></div></div>
+    </article>
+  </div>
+
+  <section class="notes">
+    <h2>Ya decidido</h2>
+    <ul>
+      <li>Dos campos: hora y minutos, con salto automático, a la altura normal de los campos de la app.</li>
+      <li>Debajo, <b>Ahora</b> con el ancho de las dos casillas y el botón de lista (solo ícono) con el ancho de AM/PM. En 24 h ese espacio queda vacío: el campo mide lo mismo en los dos formatos.</li>
+      <li>Botones <b>AM</b> y <b>PM</b> (no “a. m.” / “p. m.”). En 12 h ninguno está elegido al principio; Guardar pide elegir uno.</li>
+      <li>Los campos empiezan vacíos, salvo al editar y salvo la Entrada propuesta desde la hora de inicio del trabajo, que se mantiene. <b>Ahora</b> pone la hora actual al minuto.</li>
+      <li><b>Lista</b> abre las ruedas en una ventana al centro de la pantalla. Las ruedas dan la vuelta y empiezan en la hora actual si el campo está vacío. Nada cambia hasta tocar Listo.</li>
+      <li>24 h por defecto. Cada usuario cambia su propio formato en una sección nueva dentro de Configuración, que cualquier usuario puede abrir.</li>
+      <li>Se usa en todas las horas de la app: Horas (nueva y editar), Trabajos, Calculadora, Aceptar cotización y los parámetros del horario nocturno, todas con Ahora.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  let fmt = '24';
+  const pad = (n) => String(n).padStart(2, '0');
+  const h12of = (h) => (h % 12 === 0 ? 12 : h % 12);
+  const to24 = (h12, pm) => (h12 % 12) + (pm ? 12 : 0);
+  const nowVal = () => { const d = new Date(); return { h: d.getHours(), m: d.getMinutes() }; };
+  const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  const show = (v) => (fmt === '24' ? `${pad(v.h)}:${pad(v.m)}` : `${h12of(v.h)}:${pad(v.m)} ${v.h < 12 ? 'AM' : 'PM'}`);
+  const LIST_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M5 10h14M5 14h14"/></svg>';
+
+  /* A scroll-snap wheel. With loop, the values repeat so it turns around (59 → 00). */
+  function Wheel(values, label, ih, onPick, { loop = false, cls = '' } = {}) {
+    const n = values.length, copies = loop ? 7 : 1, mid = loop ? Math.floor(copies / 2) * n : 0;
+    const w = el(`<div class="wheel ${cls}" tabindex="0" role="listbox" aria-label="${label}"></div>`);
+    w.append(el('<div class="pad"></div>'), el('<div class="pad"></div>'));
+    for (let c = 0; c < copies; c++) values.forEach(({ t }, k) => {
+      const i = c * n + k;
+      const d = el(`<div role="option" data-i="${i}">${t}</div>`);
+      d.onclick = () => go(i, true);
+      w.append(d);
+    });
+    w.append(el('<div class="pad"></div>'), el('<div class="pad"></div>'));
+    let expected = null, timer;
+    const index = () => Math.min(n * copies - 1, Math.max(0, Math.round(w.scrollTop / ih)));
+    function mark() { const i = index(); w.querySelectorAll('[data-i]').forEach((d) => { const on = +d.dataset.i === i; d.classList.toggle('on', on); d.setAttribute('aria-selected', on); }); return i; }
+    function go(i, smooth) { w.scrollTo({ top: i * ih, behavior: smooth ? 'smooth' : 'instant' }); }
+    w.addEventListener('scroll', () => {
+      const i = mark();
+      if (i === expected) return;
+      expected = null;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        onPick(values[i % n].v);
+        // Jump back to the middle copy so there is always room to keep turning.
+        const centered = mid + (i % n);
+        if (loop && centered !== i) { expected = centered; go(centered, false); mark(); }
+      }, 90);
+    });
+    w.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const next = index() + (e.key === 'ArrowDown' ? 1 : -1);
+      go(loop ? next : Math.min(n - 1, Math.max(0, next)), true);
+    });
+    return {
+      el: w,
+      set(v) { const k = values.findIndex((x) => x.v === v); if (k < 0) return; expected = mid + k; clearTimeout(timer); go(mid + k, false); mark(); },
+    };
+  }
+
+  /* The list picker: a centered window. */
+  function openList(label, initial, onDone) {
+    const opener = document.activeElement;
+    let v = { ...initial };
+    const ih = window.matchMedia('(max-width: 600px)').matches ? 56 : 48;
+    const overlay = el('<div class="overlay"></div>');
+    const dialog = el(`<div class="dialog" role="dialog" aria-modal="true" aria-label="Elegir hora: ${label}"></div>`);
+    dialog.style.setProperty('--ih', ih + 'px');
+    const head = el(`<div class="dialog-head"><h3>${label}</h3><span class="preview"></span></div>`);
+    const preview = head.querySelector('.preview');
+    const box = el('<div class="wheel-box"></div>');
+    const hours = fmt === '24'
+      ? Array.from({ length: 24 }, (_, h) => ({ v: h, t: pad(h) }))
+      : Array.from({ length: 12 }, (_, i) => { const h = i === 0 ? 12 : i; return { v: h, t: String(h) }; });
+    const hourW = Wheel(hours, 'Hora', ih, (x) => upd(fmt === '24' ? x : to24(x, v.h >= 12), v.m), { loop: true });
+    const minW = Wheel(Array.from({ length: 60 }, (_, m) => ({ v: m, t: pad(m) })), 'Minutos', ih, (x) => upd(v.h, x), { loop: true });
+    box.append(hourW.el, el('<span class="wheel-sep">:</span>'), minW.el);
+    let apW = null;
+    if (fmt === '12') {
+      apW = Wheel([{ v: false, t: 'AM' }, { v: true, t: 'PM' }], 'AM o PM', ih, (pm) => upd(to24(h12of(v.h), pm), v.m), { cls: 'ap-wheel' });
+      box.append(apW.el);
+    }
+    const wheels = el('<div class="wheels"></div>');
+    wheels.append(box);
+    const foot = el('<div class="dialog-foot"></div>');
+    const nowB = el('<button type="button" class="btn">Ahora</button>');
+    const cancel = el('<button type="button" class="btn">Cancelar</button>');
+    const done = el('<button type="button" class="btn primary">Listo</button>');
+    foot.append(nowB, cancel, done);
+    dialog.append(head, wheels, foot);
+    overlay.append(dialog);
+    document.body.append(overlay);
+    document.body.style.overflow = 'hidden';
+
+    function upd(h, m) { v = { h, m }; preview.textContent = show(v); }
+    function sync() { hourW.set(fmt === '24' ? v.h : h12of(v.h)); minW.set(v.m); if (apW) apW.set(v.h >= 12); }
+    function close(ok) {
+      overlay.remove();
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKey);
+      if (ok) onDone(v);
+      if (opener) opener.focus();
+    }
+    function onKey(e) { if (e.key === 'Escape') close(false); if (e.key === 'Enter' && document.activeElement.classList.contains('wheel')) close(true); }
+    document.addEventListener('keydown', onKey);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(false); });
+    nowB.onclick = () => { const x = nowVal(); upd(x.h, x.m); sync(); };
+    cancel.onclick = () => close(false);
+    done.onclick = () => close(true);
+    upd(v.h, v.m);
+    requestAnimationFrame(() => { sync(); hourW.el.focus(); });
+  }
+
+  /* Two-field time picker (2b). size: 'big' | 'normal'. Starts empty. */
+  function TimeField(label) {
+    let ap = null; // 'am' | 'pm' | null; only used in 12 h
+    const root = el(`<div class="tf"></div>`);
+    const lid = `${label}-l`.toLowerCase();
+    root.append(el(`<span class="lbl" id="${lid}">${label}</span>`));
+    const row = el(`<div class="tf-grid" role="group" aria-labelledby="${lid}"></div>`);
+    const hh = el(`<input class="control part" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="${label}, hora" placeholder="--">`);
+    const mm = el(`<input class="control part" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="${label}, minutos" placeholder="--">`);
+    row.append(hh, el('<span class="colon">:</span>'), mm);
+    let seg = null;
+    if (fmt === '12') {
+      seg = el(`<div class="seg small ap-seg" role="group" aria-label="${label}, AM o PM"><button type="button">AM</button><button type="button">PM</button></div>`);
+      seg.children[0].onclick = () => { ap = 'am'; paintAp(); check(); };
+      seg.children[1].onclick = () => { ap = 'pm'; paintAp(); check(); };
+      row.append(seg);
+    } else {
+      row.append(el('<span class="ap-space" aria-hidden="true"></span>'));
+    }
+    const nowB = el('<button type="button" class="btn now">Ahora</button>');
+    const listB = el(`<button type="button" class="btn list" aria-haspopup="dialog" aria-label="Elegir de una lista" title="Elegir de una lista">${LIST_ICON}</button>`);
+    row.append(nowB, listB);
+    const err = el('<div class="err" aria-live="polite"></div>');
+    root.append(row, err);
+
+    const maxFirst = () => (fmt === '24' ? 2 : 1);
+    function paintAp() {
+      if (!seg) return;
+      seg.children[0].setAttribute('aria-pressed', String(ap === 'am'));
+      seg.children[1].setAttribute('aria-pressed', String(ap === 'pm'));
+      if (ap) seg.classList.remove('invalid');
+    }
+    function setTime(h, m) {
+      hh.value = fmt === '24' ? pad(h) : String(h12of(h));
+      mm.value = pad(m);
+      ap = h >= 12 ? 'pm' : 'am';
+      paintAp(); check();
+    }
+    // Live check: ranges only. The missing AM/PM is reported on save.
+    function check() {
+      [hh, mm].forEach((i) => i.classList.remove('invalid'));
+      err.textContent = '';
+      const hs = hh.value, ms = mm.value;
+      if (hs !== '') {
+        const h = +hs;
+        if (fmt === '24' && h > 23) { hh.classList.add('invalid'); err.textContent = 'La hora va de 00 a 23.'; return; }
+        if (fmt === '12' && (h < 1 || h > 12)) { hh.classList.add('invalid'); err.textContent = 'La hora va de 1 a 12.'; return; }
+      }
+      if (ms !== '' && +ms > 59) { mm.classList.add('invalid'); err.textContent = 'Los minutos van de 00 a 59.'; }
+    }
+    function current() {
+      if (hh.value === '') return null;
+      const h = +hh.value, m = mm.value === '' ? 0 : +mm.value;
+      if (fmt === '24') return { h, m };
+      return { h: to24(h, ap === 'pm'), m };
+    }
+    nowB.onclick = () => { const x = nowVal(); setTime(x.h, x.m); };
+    listB.onclick = () => openList(label, (fmt === '12' && !ap) || !current() ? nowVal() : current(), (v) => setTime(v.h, v.m));
+
+    hh.addEventListener('focus', () => hh.select());
+    mm.addEventListener('focus', () => mm.select());
+    hh.addEventListener('input', () => {
+      const raw = hh.value.toLowerCase();
+      if (fmt === '12' && /p/.test(raw)) { ap = 'pm'; paintAp(); }
+      if (fmt === '12' && /a/.test(raw)) { ap = 'am'; paintAp(); }
+      hh.value = raw.replace(/\D/g, '').slice(0, 2);
+      check();
+      if (hh.value.length === 2 || (hh.value.length === 1 && +hh.value > maxFirst())) mm.focus();
+    });
+    hh.addEventListener('keydown', (e) => { if (e.key === ':' || e.key === '.') { e.preventDefault(); mm.focus(); } });
+    mm.addEventListener('input', () => { mm.value = mm.value.replace(/\D/g, '').slice(0, 2); check(); });
+    mm.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && mm.value === '') { e.preventDefault(); hh.focus(); } });
+    // Leaving the field: pad the parts (7 → 07 in 24 h, empty minutes → 00).
+    [hh, mm].forEach((i) => i.addEventListener('blur', () => setTimeout(() => {
+      if (row.contains(document.activeElement) || err.textContent || hh.value === '') return;
+      if (fmt === '24') hh.value = pad(+hh.value);
+      mm.value = pad(mm.value === '' ? 0 : +mm.value);
+    })));
+
+    return {
+      el: root,
+      // On save: returns { value } or { error }.
+      validate() {
+        check();
+        if (err.textContent) return { error: `${label}: ${err.textContent}` };
+        if (hh.value === '' && mm.value === '') return { value: null };
+        if (hh.value === '') { hh.classList.add('invalid'); err.textContent = 'Falta la hora.'; return { error: `${label}: falta la hora.` }; }
+        if (fmt === '12' && !ap) { seg.classList.add('invalid'); err.textContent = 'Elija AM o PM.'; return { error: `${label}: elija AM o PM.` }; }
+        return { value: current() };
+      },
+    };
+  }
+
+  function buildPhone(phone) {
+    phone.innerHTML = '';
+    phone.append(el('<div class="title">Registrar horas</div>'), el('<div class="sub">Miércoles 16 de diciembre</div>'));
+    const person = el('<div class="person"><div class="name">Trabajador de ejemplo</div></div>');
+    const start = TimeField('Entrada');
+    const end = TimeField('Salida');
+    const brk = el('<div class="brk"><label class="lbl">Descanso (min)</label><input class="control tnum" inputmode="numeric" value="0"></div>');
+    const cols = el('<div class="cols2"></div>');
+    cols.append(start.el, end.el);
+    person.append(cols, brk);
+    const save = el('<button type="button" class="btn primary save">Guardar</button>');
+    const result = el('<div class="result" aria-live="polite"></div>');
+    save.onclick = () => {
+      const a = start.validate(), b = end.validate();
+      const errors = [a.error, b.error].filter(Boolean);
+      result.classList.toggle('bad', errors.length > 0);
+      const txt = (v) => (v ? `${pad(v.h)}:${pad(v.m)}` : 'vacía');
+      result.textContent = errors.length ? errors.join(' ') : `Se guardaría: Entrada ${txt(a.value)}, Salida ${txt(b.value)}.`;
+    };
+    phone.append(person, save, result);
+  }
+
+  const phones = [...document.querySelectorAll('.phone')];
+  const rebuild = () => phones.forEach(buildPhone);
+  rebuild();
+  document.querySelectorAll('#fmt button').forEach((b) => b.addEventListener('click', () => {
+    fmt = b.dataset.f;
+    document.body.classList.toggle('fmt-12', fmt === '12');
+    document.querySelectorAll('#fmt button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    rebuild();
+  }));
+})();
+</script>
+</body>
+</html>

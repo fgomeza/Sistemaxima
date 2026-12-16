@@ -6,13 +6,15 @@ import { QueryView } from '@/components/ui/query-view';
 import { STATUS_TONE } from '@/components/jobs/job-list';
 import type { Currency } from '@/domain/money';
 import { useView, views } from '@/hooks/queries';
-import { formatDate, formatHours, formatMinutesAsHours, formatMoney, formatTimeOfDay } from '@/lib/format';
+import { formatDate, formatHours, formatMinutesAsHours, formatMoney, formatTimeRange } from '@/lib/format';
 import { updateJob } from '@/server/actions/jobs';
 import { JobForm } from '../job-form';
 import { CrewPanel } from './crew-panel';
+import { useTimeFormat } from '@/hooks/use-time-format';
 
 // S-014: job detail, crew, hours and labor cost (Q2.12).
 export function JobScreen() {
+  const timeFormat = useTimeFormat();
   const { id } = useParams<{ id: string }>();
   const query = useView(views.job(id));
   return (
@@ -63,7 +65,7 @@ export function JobScreen() {
                             <tr key={e.id}>
                               <td className="py-2 pr-3">{e.person?.short_name || e.person?.full_name}</td>
                               <td className="py-2 pr-3">{formatDate(e.work_date)}</td>
-                              <td className="py-2 pr-3">{e.start_time ? `${formatTimeOfDay(e.start_time)}–${formatTimeOfDay(e.end_time)}` : `${e.hours} h (sin horario)`}</td>
+                              <td className="py-2 pr-3">{e.start_time ? formatTimeRange(e.start_time, e.end_time, timeFormat) : `${e.hours} h (sin horario)`}</td>
                               <td className="py-2 pr-3">{p ? p.pay.shift.jornada : '—'}</td>
                               <td className="py-2 pr-3 text-right">{p ? formatMinutesAsHours(p.pay.shift.workedMinutes) : '—'}</td>
                               <td className="py-2 pr-3 text-right">{p ? formatMinutesAsHours(p.pay.shift.overtimeMinutes) : '—'}</td>

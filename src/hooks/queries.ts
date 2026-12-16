@@ -7,7 +7,7 @@ import { apiGet, qs } from '@/lib/api-client';
 import type { JobView } from '@/lib/job-views';
 import { reportPeriod } from '@/lib/report-period';
 import { SECTION_HREFS } from '@/lib/sections';
-import type { HomeView, SessionView } from '@/server/views/home';
+import type { HomeView, PreferencesView, SessionView } from '@/server/views/home';
 import type { EntryView, HoursView } from '@/server/views/hours';
 import type { JobDetailView, JobsView, NewJobView } from '@/server/views/jobs';
 import type { NewQuoteView, QuotesView, QuoteView } from '@/server/views/quotes';
@@ -54,6 +54,7 @@ export const views = {
   holidays: () => def<HolidaysView>(['feriados'], '/api/configuracion/feriados'),
   rates: () => def<RatesView>(['cargas'], '/api/configuracion/cargas'),
   payrollSettings: () => def<PayrollSettingsView>(['parametros'], '/api/configuracion/parametros'),
+  preferences: () => def<PreferencesView>(['preferencias'], '/api/configuracion/preferencias'),
 };
 
 export function useView<T>(d: ViewDef<T>) {

@@ -7,10 +7,11 @@ import { Field, Input, Select } from '@/components/ui/form';
 import { QueryView } from '@/components/ui/query-view';
 import { addDays, firstOfMonth, lastOfMonth, todayInCostaRica } from '@/domain/dates';
 import { useView, views } from '@/hooks/queries';
-import { formatDate, formatHours, formatMinutesAsHours, formatMoney, formatPct, formatTimeOfDay } from '@/lib/format';
+import { formatDate, formatHours, formatMinutesAsHours, formatMoney, formatPct, formatTimeRange } from '@/lib/format';
 import { reportPeriod } from '@/lib/report-period';
 import { cn } from '@/lib/utils';
 import type { PayrollView } from '@/server/views/payroll';
+import { useTimeFormat } from '@/hooks/use-time-format';
 
 // Informative payroll report (Q1.4). Not used to pay until it matches the CCSS payroll.
 export function PayrollScreen() {
@@ -30,6 +31,7 @@ export function PayrollScreen() {
 }
 
 function Report({ period, report, people }: { period: ReturnType<typeof reportPeriod> } & PayrollView) {
+  const timeFormat = useTimeFormat();
   const router = useRouter();
   const today = todayInCostaRica();
   const thisMonth = firstOfMonth(today);
@@ -198,7 +200,7 @@ function Report({ period, report, people }: { period: ReturnType<typeof reportPe
                         <tr key={p.entry.id}>
                           <td className="py-1 pr-3">{formatDate(p.entry.workDate)}</td>
                           <td className="py-1 pr-3">
-                            {p.entry.startTime ? `${formatTimeOfDay(p.entry.startTime)}–${formatTimeOfDay(p.entry.endTime)}` : 'sin horario'}
+                            {p.entry.startTime ? formatTimeRange(p.entry.startTime, p.entry.endTime, timeFormat) : 'sin horario'}
                             {p.pay.holidayNames.length > 0 && <span className="ml-1 text-emerald-700">({p.pay.holidayNames.join(', ')})</span>}
                           </td>
                           <td className="py-1 pr-3">{p.pay.shift.jornada}</td>

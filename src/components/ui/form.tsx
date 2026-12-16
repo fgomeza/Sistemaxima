@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 const control =
   'block w-full rounded-lg border border-slate-300 bg-white px-3 h-11 text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-slate-100 aria-invalid:border-red-500';
 
-export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className, ...props }: React.ComponentProps<'input'>) {
   return <input className={cn(control, className)} {...props} />;
 }
 

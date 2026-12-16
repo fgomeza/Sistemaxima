@@ -5,9 +5,10 @@ import { FormMessage } from '@/components/ui/form-status';
 import type { Holiday } from '@/domain/payroll/pay';
 import type { PayrollPolicy } from '@/domain/payroll/policy';
 import { useAction } from '@/hooks/use-form-action';
-import { formatTimeOfDay } from '@/lib/format';
+import { formatTimeRange } from '@/lib/format';
 import { deleteTimeEntry } from '@/server/actions/time-entries';
 import { ShiftPreview } from './shift-preview';
+import { useTimeFormat } from '@/hooks/use-time-format';
 
 interface Entry {
   id: string;
@@ -22,6 +23,7 @@ interface Entry {
 }
 
 export function EntryList({ entries, policy, holidays }: { entries: Entry[]; policy: PayrollPolicy; holidays: Holiday[] }) {
+  const timeFormat = useTimeFormat();
   const { pending, state, run } = useAction();
   return (
     <>
@@ -33,7 +35,7 @@ export function EntryList({ entries, policy, holidays }: { entries: Entry[]; pol
             <p className="font-medium">
               {e.person?.full_name}
               <span className="ml-2 font-normal text-slate-600">
-                {e.start_time ? `${formatTimeOfDay(e.start_time)}–${formatTimeOfDay(e.end_time)}` : `${e.hours} h sin horario`}
+                {e.start_time ? formatTimeRange(e.start_time, e.end_time, timeFormat) : `${e.hours} h sin horario`}
                 {e.break_minutes > 0 && ` · descanso ${e.break_minutes} min`}
               </span>
             </p>

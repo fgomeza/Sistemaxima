@@ -5,9 +5,11 @@ import { LinkButton } from '@/components/ui/button';
 import { Badge, Card, CardTitle, EmptyState, PageHeader } from '@/components/ui/card';
 import { QueryView } from '@/components/ui/query-view';
 import { useView, views } from '@/hooks/queries';
-import { formatDate, formatTimeOfDay } from '@/lib/format';
+import { formatDate, formatTimeOfDay, formatTimeRange } from '@/lib/format';
+import { useTimeFormat } from '@/hooks/use-time-format';
 
 export function HomeScreen() {
+  const timeFormat = useTimeFormat();
   const query = useView(views.home());
   // From the server: this part is prerendered, so computing it here would show the build date.
   const today = query.data?.today;
@@ -44,7 +46,7 @@ export function HomeScreen() {
                         </span>
                         <span className="text-right text-sm text-slate-600">
                           {formatDate(j.scheduled_date)}
-                          <span className="block">{formatTimeOfDay(j.start_time)}</span>
+                          <span className="block">{formatTimeOfDay(j.start_time, timeFormat)}</span>
                         </span>
                       </Link>
                     </li>
@@ -61,7 +63,7 @@ export function HomeScreen() {
                   {todayEntries.map((e) => (
                     <li key={e.id} className="flex items-center justify-between py-2">
                       <span>{e.person?.short_name || e.person?.full_name}</span>
-                      <Badge>{e.start_time ? `${formatTimeOfDay(e.start_time)}–${formatTimeOfDay(e.end_time)}` : `${e.hours} h`}</Badge>
+                      <Badge>{e.start_time ? formatTimeRange(e.start_time, e.end_time, timeFormat) : `${e.hours} h`}</Badge>
                     </li>
                   ))}
                 </ul>

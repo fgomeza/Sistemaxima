@@ -67,7 +67,7 @@ Instalada, se actualiza sola: revisa si hay versión nueva cada vez que pasa a s
 | Planilla | Reporte informativo por período y persona: salario, extras, feriados, cargas, aguinaldo del período y acumulado; exporta a Excel y CSV. **Calculadora de jornada**: clasifica un turno y calcula su pago, con el resumen para mandarle al trabajador |
 | Cotizaciones | Cotizaciones con número CT-AA-NN, líneas y totales con IVA; "Aceptar y crear trabajo" (S-010, primera parte) |
 | Clientes, Personas, Empresa | Datos base; contrataciones por persona; dar acceso de socio y reenviar la invitación a quien no la ha aceptado |
-| Configuración | Feriados, tasas de cargas y parámetros de jornada, todos con fecha |
+| Configuración | Feriados, tasas de cargas y parámetros de jornada, todos con fecha; y Mis preferencias (formato de hora de 12 o 24 h, de cada usuario) |
 
 ## Código
 

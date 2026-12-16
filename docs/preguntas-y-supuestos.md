@@ -496,6 +496,45 @@ Origen: [requisitos-reunion-2026-12-07](requisitos-reunion-2026-12-07.md). Fran 
 
 ---
 
+## Ronda 9: Selector de hora y formato de 12 o 24 horas
+
+Origen: Fran, 15 y 16 dic 2026. El `<input type="time">` del navegador abre listas de 24 horas y 60 minutos en las que hay que desplazarse mucho. Las propuestas y el diseño elegido están en [mockups/selector-de-hora.html](mockups/selector-de-hora.html); el plan, en [selector-de-hora-plan.md](selector-de-hora-plan.md).
+
+❓ **Q9.1** - **¿Cómo se ingresa una hora?**
+
+**Respuesta:** Con **dos casillas, hora y minutos**, que abren el teclado numérico del celular y se escriben con el teclado en la computadora. Al completar la hora, el cursor pasa solo a los minutos. Un botón con un ícono abre una **lista**: ruedas de hora y de minutos (los 60) que **dan la vuelta** (23 → 00, 59 → 00), en una ventana al centro de la pantalla. La hora no cambia hasta tocar *Listo*. Si el campo está vacío, las ruedas empiezan en la hora actual.
+*Confirma: Fran* · ✅
+
+---
+
+❓ **Q9.2** - **¿Con qué valor empieza el campo y cómo se pone la hora actual?**
+
+**Respuesta:** **Vacío**, salvo al editar y salvo la entrada que Horas propone con la hora de inicio del trabajo, que se mantiene. El botón **Ahora** pone la hora actual al minuto, sin redondear.
+*Confirma: Fran* · ✅
+
+---
+
+❓ **Q9.3** - **¿Cómo se ve el selector dentro de un formulario?**
+
+**Respuesta:** A la **altura normal** de los campos de la app. Debajo de las casillas, *Ahora* mide lo mismo que las dos casillas juntas, y el botón de la lista (solo ícono) mide lo mismo que AM/PM. En 24 h el lugar de AM/PM queda vacío, para que el campo mida lo mismo en los dos formatos. En Horas, *Descanso* pasa a su propia fila.
+*Confirma: Fran* · ✅
+
+---
+
+❓ **Q9.4** - **¿Cómo funciona el formato de 12 horas?**
+
+**Respuesta:** Es una **preferencia de cada usuario**, con **24 h por defecto**. Cada quien cambia la suya en una sección nueva dentro de Configuración. En 12 h, los botones dicen **AM** y **PM**, y al principio ninguno está elegido: si no se elige uno, el formulario no se guarda y lo pide. Las **pantallas** muestran las horas en el formato del usuario. La **exportación de planilla** (Excel y CSV) siempre usa 24 h, porque la leen otros programas.
+*Confirma: Fran* · ✅
+
+---
+
+❓ **Q9.5** - **¿Dónde se usa el selector?**
+
+**Respuesta:** En **todas** las horas que se ingresan en la app, todas con *Ahora*: Horas (registrar y editar), Trabajos (hora de inicio), Calculadora de jornada, Aceptar cotización y el horario nocturno de Parámetros de jornada.
+*Confirma: Fran* · ✅
+
+---
+
 ## Anexo A: Preguntas abiertas del handoff (§9) y dónde quedaron
 
 | Pregunta del handoff | Dónde |
