@@ -12,7 +12,7 @@ export function PayrollSettingsScreen() {
       <PageHeader title="Parámetros de jornada" description="Valores del Código de Trabajo usados para clasificar turnos y calcular recargos." />
       <div className="space-y-6">
         <Alert>
-          Pendiente de validar con la contadora: las extras en feriado (×3) y si la hora ordinaria de quien gana por día es tarifa / horas del contrato o tarifa / límite de la jornada.
+          Pendiente de validar con la contadora: las extras en feriado (×3).
         </Alert>
         <QueryView query={query} header={false}>
           {({ rows }) => (

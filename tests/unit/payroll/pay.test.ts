@@ -55,6 +55,13 @@ describe('PR-006 double-pay days', () => {
     expect(p.doubleDayPay).toBe(2 * 2000 * 2 + 2 * 2000 * 3);
   });
 
+  it('keeps the overtime part of double-pay time apart, so ordinary and extra can be shown separately', () => {
+    const p = computeEntryPay(shift('2026-05-01', '07:00', '17:00'), terms, holidays, policy);
+    expect(p.doubleDayMinutes).toBe(600);
+    expect(p.doubleDayOvertimeMinutes).toBe(120);
+    expect(p.doubleDayOvertimePay).toBe(2 * 2000 * 3);
+  });
+
   it('the rest day worked is paid double when the rest weekday is known', () => {
     // 2026-03-08 is a Sunday.
     const p = computeEntryPay(

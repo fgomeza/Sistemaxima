@@ -21,7 +21,7 @@
 - Es el tiempo que pasa del límite de la jornada (y de lo pactado si es menor).
 - Se pagan a **150 %** de la hora ordinaria.
 - La jornada ordinaria más las extras no puede pasar de 12 h por día.
-- **Para validar**: ¿la hora ordinaria de una persona que gana por día es `daily_rate / 8` aunque el turno sea nocturno (límite de 6 h)? Es decir, ¿la tarifa diaria paga "una jornada", sea cual sea su tipo?
+- **Hora ordinaria** (Fran, 2026-12-15): la tarifa diaria paga una jornada, sea cual sea su tipo. La hora es `daily_rate / límite de la jornada`: una hora nocturna vale la diurna × 8/6 y una mixta × 8/7.
 
 ## Feriados y descanso
 

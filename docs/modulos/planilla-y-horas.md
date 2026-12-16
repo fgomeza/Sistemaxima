@@ -42,7 +42,7 @@ Las reglas exactas están en [legislacion-laboral-cr](../reglas-de-negocio/legis
 4. **Límite ordinario** según la jornada: 8, 7 o 6 h.
 5. **Horas extra** = horas − límite (si sale positivo). Se pagan a 1,5 × la hora ordinaria.
 6. **Feriado de pago obligatorio trabajado** = las horas al doble (y las extras de ese día, al doble de 1,5 = 3 ×, pendiente de validar).
-7. **Hora ordinaria** = `employments.daily_rate / employments.hours_per_day`. Hay que confirmar si el `hours_per_day` contratado cambia según la jornada.
+7. **Hora ordinaria** = `employments.daily_rate / límite de la jornada` (8, 7 o 6 h): una hora nocturna vale la diurna × 8/6 y una mixta × 8/7. Lo confirmó Fran con su hoja "Salarios Jornadas" (parámetro `hourly_rate_basis = 'jornada'`).
 8. **Salario del período** = Σ ordinario + Σ extras + Σ feriados.
 9. **Aguinaldo del mes** = salario bruto del mes / 12. **Acumulado** = suma desde el 1 de diciembre.
 10. **Cargas sociales** = salario × tasas vigentes en la fecha (tabla `payroll_rates` con fechas). Se muestran por separado la parte patronal, la obrera (absorbida, DR-023) y el INS.
@@ -57,6 +57,15 @@ Las reglas exactas están en [legislacion-laboral-cr](../reglas-de-negocio/legis
 | Tabla `payroll_rates (name, rate_pct, payer, effective_from, effective_to)` | Tasas CCSS e INS con fechas (§3). | Baja. |
 | ¿`employments.monthly_salary`? | R1 dice "pago mensual con contrato". Hoy todo es tarifa diaria. | Hay que confirmar si existe algún asalariado mensual. |
 | No se guarda una tabla `payroll_runs` en el MVP | El reporte se calcula; los pagos siguen registrándose como gastos hasta que exista la planilla completa (§3). | — |
+
+## Calculadora de jornada
+
+Pantalla **Planilla › Calculadora** (`/planilla/calculadora`), solo para socios. Reemplaza la hoja "Salarios Jornadas" de Fran.
+
+- **Entradas**: entrada, salida, salario por hora (la hora de una jornada diurna) y si es feriado. Feriado marca el día en que empieza el turno (Q2.3).
+- **Resumen**: el mismo de la hoja, para hacerle captura y mandárselo al trabajador. Muestra inicio, fin, total de horas, horas regulares y su pago, horas extras y su pago, horas nocturnas, tipo de jornada, feriado, salario base por hora y total.
+- Usa **el mismo código y los parámetros vigentes** que el reporte de planilla (`src/domain/payroll/calculator.ts`), así que los dos siempre dan lo mismo. No guarda nada.
+- Los casos de prueba de la hoja están en `tests/unit/payroll/calculator.test.ts`.
 
 ## Reporte (supuesto del MVP)
 

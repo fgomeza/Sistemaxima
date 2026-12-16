@@ -93,14 +93,18 @@ El handoff (§3) exige comparar con planillas reales de la CCSS antes de pagar d
 ❓ **Q2.3** - **¿Un turno que pasa de medianoche pertenece a la fecha en que empezó?**: Los trabajos de campanas suelen ser de noche (p. ej. de 20:00 a 04:00).
 
 ➡️ Sí. **El turno se registra en la fecha de inicio**, y si `end_time < start_time` significa que termina al día siguiente. *Excepción por validar*: si cruza a un feriado, las horas después de medianoche se pagan dobles.
-*Confirma: Fran, contadora* · ⏳
+
+**Respuesta (Fran, 2026-12-15):** se mantiene que **cada fecha se paga según su tipo**: si el turno empieza en un feriado, solo las horas de ese día van dobles. Su hoja "Salarios Jornadas" doblaba el turno completo, pero eligió la regla de la app. Falta que lo valide la contadora.
+*Confirma: Fran ✅, contadora* · ⏳
 
 ---
 
 ❓ **Q2.4** - **¿La jornada se clasifica por turno con la regla de las 3,5 h nocturnas?**: Las horas nocturnas son las de 19:00 a 5:00. Un turno mixto con 3,5 h nocturnas o más es nocturno, con un límite de 6 h. Es "la lógica de Arlis" (`01:32–01:48`).
 
 ➡️ Sí. **Se clasifica cada turno** como diurno (límite 8 h), mixto (7 h) o nocturno (6 h), según [legislacion-laboral-cr](reglas-de-negocio/legislacion-laboral-cr.md). Lo que pasa del límite son extras.
-*Confirma: contadora* · ⏳
+
+**Respuesta (Fran, 2026-12-15):** sí. Con **exactamente 3,5 h nocturnas** el turno es nocturno, y un turno **todo de noche** es nocturno aunque sea corto. Su hoja "Salarios Jornadas" decía mixta en esos dos casos, y se corrige la hoja, no la app.
+*Confirma: Fran ✅, contadora* · ⏳
 
 ---
 
@@ -444,7 +448,7 @@ PR-001 división del turno por fecha (cruce de medianoche) · PR-002 clasificaci
 2. Extras por día o por semana (Q2.5).
 3. Feriados: cuáles son de pago obligatorio y cómo se pagan las extras en feriado (Q2.6).
 4. Turnos que cruzan a un feriado (Q2.3).
-5. La hora ordinaria de quien gana por día en jornada nocturna (`daily_rate / 8` o `/ 6`).
+5. ~~La hora ordinaria de quien gana por día en jornada nocturna (`daily_rate / 8` o `/ 6`).~~ Respondida por Fran (2026-12-15, hoja "Salarios Jornadas"): **`daily_rate / límite de la jornada`** (nocturna × 8/6, mixta × 8/7 de la hora diurna). La migración `20261215000100` pone `hourly_rate_basis = 'jornada'`.
 6. Período y base del aguinaldo (Q2.8).
 7. Tasas CCSS patronal y obrera vigentes, póliza del INS y base de cotización para quien gana por día (Q2.9).
 8. Qué formato le sirve para recibir el reporte (Q2.10).

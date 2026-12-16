@@ -11,7 +11,7 @@ import type { HomeView, SessionView } from '@/server/views/home';
 import type { EntryView, HoursView } from '@/server/views/hours';
 import type { JobDetailView, JobsView, NewJobView } from '@/server/views/jobs';
 import type { ClientsView, ClientView, CompanyView, PeopleView, PersonView } from '@/server/views/directory';
-import type { HolidaysView, PayrollSettingsView, PayrollView, RatesView } from '@/server/views/payroll';
+import type { CalculatorView, HolidaysView, PayrollSettingsView, PayrollView, RatesView } from '@/server/views/payroll';
 
 // One query per screen (ADR 0002): the key is the screen plus its parameters, the path is its
 // /api route. Types come from the server views (type-only imports, erased at build time).
@@ -46,6 +46,7 @@ export const views = {
       `/api/planilla${qs({ desde: p.from, hasta: p.to, persona: p.personId })}`,
       true,
     ),
+  calculator: () => def<CalculatorView>(['calculadora'], '/api/planilla/calculadora'),
   holidays: () => def<HolidaysView>(['feriados'], '/api/configuracion/feriados'),
   rates: () => def<RatesView>(['cargas'], '/api/configuracion/cargas'),
   payrollSettings: () => def<PayrollSettingsView>(['parametros'], '/api/configuracion/parametros'),

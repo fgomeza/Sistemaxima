@@ -64,7 +64,7 @@ Instalada, se actualiza sola: revisa si hay versión nueva cada vez que pasa a s
 | Inicio | Trabajos de la semana, horas de hoy y accesos rápidos |
 | Horas | Registrar entrada y salida de la cuadrilla desde el teléfono, con jornada, extras y feriados al instante |
 | Trabajos | Trabajos con cliente, cuadrilla, horas y costo de mano de obra (ordinaria, extra, feriado, cargas) |
-| Planilla | Reporte informativo por período y persona: salario, extras, feriados, cargas, aguinaldo del período y acumulado; exporta a Excel y CSV |
+| Planilla | Reporte informativo por período y persona: salario, extras, feriados, cargas, aguinaldo del período y acumulado; exporta a Excel y CSV. **Calculadora de jornada**: clasifica un turno y calcula su pago, con el resumen para mandarle al trabajador |
 | Clientes, Personas, Empresa | Datos base; contrataciones por persona; dar acceso de socio y reenviar la invitación a quien no la ha aceptado |
 | Configuración | Feriados, tasas de cargas y parámetros de jornada, todos con fecha |
 

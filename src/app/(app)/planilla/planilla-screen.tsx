@@ -50,6 +50,7 @@ function Report({ period, report, people }: { period: ReturnType<typeof reportPe
         description="Informativo: insumo para Mayu y la contadora. No se usa para pagar hasta que calce con las planillas reales de la CCSS."
         actions={
           <>
+            <Link className={buttonVariants({ variant: 'secondary' })} href="/planilla/calculadora">Calculadora</Link>
             <a className={buttonVariants({ variant: 'secondary' })} href={`/planilla/export?${exportQs}&formato=xlsx`}>Exportar Excel</a>
             <a className={buttonVariants({ variant: 'secondary' })} href={`/planilla/export?${exportQs}&formato=csv`}>CSV</a>
           </>

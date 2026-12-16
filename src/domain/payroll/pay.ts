@@ -26,6 +26,9 @@ export interface EntryPay {
   overtimeMinutes: number;
   /** All minutes (ordinary + overtime) worked on a double-pay day. */
   doubleDayMinutes: number;
+  /** The overtime part of doubleDayMinutes / doubleDayPay (paid at the holiday overtime multiplier). */
+  doubleDayOvertimeMinutes: number;
+  doubleDayOvertimePay: number;
   ordinaryPay: number;
   overtimePay: number;
   doubleDayPay: number;
@@ -71,6 +74,8 @@ export function computeEntryPay(
   let overtimeMinutes = 0;
   let doubleDayMinutes = 0;
   let doubleDayPay = 0;
+  let doubleDayOvertimeMinutes = 0;
+  let doubleDayOvertimePay = 0;
   const holidayNames = new Set<string>();
 
   // PR-006: each calendar date of the shift is paid by its own kind, so the hours after
@@ -91,8 +96,11 @@ export function computeEntryPay(
     if (kind === 'normal') {
       overtimeMinutes += s.minutes;
     } else {
+      const pay = amount(s.minutes, policy.holidayOvertimeMultiplier);
       doubleDayMinutes += s.minutes;
-      doubleDayPay += amount(s.minutes, policy.holidayOvertimeMultiplier);
+      doubleDayPay += pay;
+      doubleDayOvertimeMinutes += s.minutes;
+      doubleDayOvertimePay += pay;
       if (kind === 'feriado') holidayNames.add(holidays.get(s.date)!.name);
     }
   }
@@ -107,6 +115,8 @@ export function computeEntryPay(
     ordinaryMinutes,
     overtimeMinutes,
     doubleDayMinutes,
+    doubleDayOvertimeMinutes,
+    doubleDayOvertimePay,
     ordinaryPay,
     overtimePay,
     doubleDayPay,
