@@ -422,7 +422,7 @@ PR-001 división del turno por fecha (cruce de medianoche) · PR-002 clasificaci
 
 ---
 
-❓ **Q7.10** - **¿Feriados y tasas del seed son solo de desarrollo?**: `supabase/seed.sql` tiene feriados de 2026 y tasas marcadas "(ficticio)". En producción la contadora carga las tasas reales y alguien revisa los feriados del año.
+❓ **Q7.10** - **¿Feriados y tasas del seed son solo de desarrollo?**: `supabase/seed/data.sql` tiene feriados de 2026 y tasas marcadas "(ficticio)". En producción la contadora carga las tasas reales y alguien revisa los feriados del año.
 
 ➡️ Sí.
 *Confirma: Fran, contadora* · ⏳

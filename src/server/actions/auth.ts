@@ -2,9 +2,8 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { publicEnv } from '@/lib/env';
+import { authProvider } from '../auth';
 import type { ActionState } from '../forms';
-import { createClient } from '../supabase';
 
 const emailSchema = z.email('Correo no válido.').transform((v) => v.trim().toLowerCase());
 
@@ -14,15 +13,8 @@ export type LoginState = ActionState & { email?: string; step?: 'email' | 'code'
 export async function sendLoginCode(_: LoginState, form: FormData): Promise<LoginState> {
   const parsed = emailSchema.safeParse(String(form.get('email') ?? '').trim());
   if (!parsed.success) return { status: 'error', message: 'Correo no válido.', step: 'email' };
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email: parsed.data,
-    options: { shouldCreateUser: false, emailRedirectTo: `${publicEnv().siteUrl}/auth/confirm` },
-  });
-  if (error) {
-    // Same answer whether or not the address exists, so the form does not reveal who has access.
-    console.error('signInWithOtp', error.message);
-  }
+  // Same answer whether or not the address exists, so the form does not reveal who has access.
+  await authProvider().sendCode(parsed.data);
   return {
     status: 'ok',
     message: 'Si el correo tiene acceso, te llegó un correo para entrar. Revisa también la carpeta de spam.',
@@ -37,16 +29,13 @@ export async function verifyLoginCode(_: LoginState, form: FormData): Promise<Lo
   if (!email.success || !/^\d{6,10}$/.test(token)) {
     return { status: 'error', message: 'Escribe el código que te llegó.', email: email.data, step: 'code' };
   }
-  const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ email: email.data, token, type: 'email' });
-  if (error) {
+  if (!(await authProvider().verifyCode(email.data, token))) {
     return { status: 'error', message: 'El código no es válido o ya venció.', email: email.data, step: 'code' };
   }
   redirect('/');
 }
 
 export async function signOut() {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
+  await authProvider().signOut();
   redirect('/login');
 }

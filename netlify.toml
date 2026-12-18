@@ -8,6 +8,8 @@
 
 [build.environment]
   NEXT_TELEMETRY_DISABLED = "1"
+  # Backend for data and logins (ADR 0003). Stays on Supabase until the Neon cutover (plan phase 6).
+  DB_PROVIDER = "supabase"
   # NEXT_PUBLIC_* values are embedded in the build output on purpose; keep Netlify's secret
   # scanner from failing the deploy on them. SUPABASE_SECRET_KEY is still scanned.
   SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,NEXT_PUBLIC_SITE_URL"

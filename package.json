@@ -19,9 +19,14 @@
     "db:reset": "supabase db reset",
     "db:status": "supabase status",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --local > src/server/database.types.ts"
+    "db:types": "supabase gen types typescript --local > src/server/database.types.ts",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/db/migrate.mts",
+    "db:seed": "node --env-file-if-exists=.env.local scripts/db/seed.mts",
+    "db:branch": "node --env-file-if-exists=.env.local scripts/db/branch.mts"
   },
   "dependencies": {
+    "@neon/config": "^1.16.0",
+    "@neon/env": "^2.1.27",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.6",
@@ -45,6 +50,7 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
     "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
@@ -52,6 +58,8 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "jsdom": "^31.0.1",
+    "neon": "^9.19.3",
+    "pg": "^8.23.1",
     "prettier": "^3.10.2",
     "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",

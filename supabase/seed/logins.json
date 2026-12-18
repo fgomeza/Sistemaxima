@@ -1,0 +1,7 @@
+[
+  { "email": "maria@example.test", "name": "María Socia Ejemplo", "role": "founder" },
+  { "email": "mayu@example.test", "name": "Mayu Socia Ejemplo", "role": "founder" },
+  { "email": "alex@example.test", "name": "Alex Socio Ejemplo", "role": "founder" },
+  { "email": "fran@example.test", "name": "Fran Socio Ejemplo", "role": "founder" },
+  { "email": "trabajador@example.test", "name": "Trabajador Uno Ejemplo", "role": "worker" }
+]

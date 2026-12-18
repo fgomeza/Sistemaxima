@@ -32,7 +32,7 @@ function files(dir: string): string[] {
 
 const shellFiles = files(appDir).filter((f) => /\/(page|layout|loading)\.tsx$/.test(f));
 
-const FORBIDDEN_IMPORTS = [/['"]@\/server\/(session|queries|views|supabase)/, /['"]next\/headers['"]/, /['"]next\/server['"]/];
+const FORBIDDEN_IMPORTS = [/['"]@\/server\/(session|queries|views|db|auth|supabase)/, /['"]next\/headers['"]/, /['"]next\/server['"]/];
 const FORBIDDEN_CODE = [/\bsearchParams\b/, /\bparams\s*[}:]/, /\bconnection\s*\(/, /\bawait\b/];
 
 describe('(app) pages and layout stay static (ADR 0002)', () => {

@@ -1,36 +1,13 @@
-import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { proxySession } from '@/server/auth/proxy';
 
 const PUBLIC_PATHS = ['/login', '/auth'];
 
-// Refreshes the Supabase session cookies and sends visitors without a session to /login.
-// Authorization (founders only) is enforced by requireFounder() and by RLS.
+// Refreshes the session cookies (through the provider seam, ADR 0003) and sends visitors without a
+// session to /login. Authorization (founders only) is enforced by requireFounder() and by RLS.
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return response;
-
-  const supabase = createServerClient(url, key, {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (list) => {
-        for (const { name, value } of list) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
-        for (const { name, value, options } of list) response.cookies.set(name, value, options);
-      },
-    },
-  });
-
-  let signedIn = false;
-  try {
-    // getClaims refreshes expired cookies and verifies the JWT locally (asymmetric signing keys),
-    // saving the Auth round trip getUser makes on every navigation.
-    const { data } = await supabase.auth.getClaims();
-    signedIn = Boolean(data?.claims.sub);
-  } catch {
-    // Supabase unreachable: treat as signed out.
-  }
+  const { response, signedIn, configured } = await proxySession(request);
+  if (!configured) return response;
 
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));

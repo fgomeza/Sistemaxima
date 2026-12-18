@@ -1,11 +1,10 @@
 'use server';
 import 'server-only';
-import { publicEnv } from '@/lib/env';
+import { authProvider } from '../auth';
 import { dbError, parseForm, type ActionState } from '../forms';
 import { closeEmploymentSchema, employmentSchema, personSchema, uuid } from '../schemas';
 import { founderClient, requireFounder } from '../session';
 import { getInviteStatus } from '../queries/auth';
-import { createAdminClient } from '../supabase';
 
 // S-013 people and employments.
 export async function createPerson(_: ActionState, form: FormData): Promise<ActionState> {
@@ -54,8 +53,8 @@ export async function closeEmployment(_: ActionState, form: FormData): Promise<A
 }
 
 /**
- * Gives a person founder access: invites the email (Auth admin API, the only use of the secret
- * key) and links the login to the person (AR-004). Workers get no access in the MVP (Q1.5).
+ * Gives a person founder access: creates (or finds) the login through the auth provider and links
+ * it to the person (AR-004). Workers get no access in the MVP (Q1.5).
  */
 export async function grantFounderAccess(personId: string): Promise<ActionState> {
   await requireFounder();
@@ -70,18 +69,9 @@ export async function grantFounderAccess(personId: string): Promise<ActionState>
 
   let authUserId = person.auth_user_id;
   if (!authUserId) {
-    const admin = createAdminClient();
-    const invited = await admin.auth.admin.inviteUserByEmail(person.email, {
-      redirectTo: `${publicEnv().siteUrl}/auth/confirm`,
-    });
-    if (invited.data.user) {
-      authUserId = invited.data.user.id;
-    } else {
-      // Already registered: find the existing login by email.
-      const { data: list } = await admin.auth.admin.listUsers({ perPage: 1000 });
-      authUserId = list?.users.find((u) => u.email?.toLowerCase() === person.email!.toLowerCase())?.id ?? null;
-      if (!authUserId) return { status: 'error', message: `No se pudo invitar: ${invited.error?.message ?? 'error desconocido'}` };
-    }
+    const login = await authProvider().createLogin(person.email);
+    if (!login.ok) return { status: 'error', message: login.message };
+    authUserId = login.userId;
     const link = await supabase.from('people').update({ auth_user_id: authUserId }).eq('id', person.id);
     if (link.error) return dbError(link.error);
   }
@@ -130,14 +120,7 @@ export async function resendInvitation(personId: string): Promise<ActionState> {
       message: 'Ya aceptó la invitación: puede entrar desde la página de inicio de sesión con su correo.',
     };
   }
-  const admin = createAdminClient();
-  const { data: login } = await admin.auth.admin.getUserById(person.auth_user_id);
-  const email = login.user?.email;
-  if (!email) return { status: 'error', message: 'No se encontró el correo de su acceso.' };
-
-  const invited = await admin.auth.admin.inviteUserByEmail(email, {
-    redirectTo: `${publicEnv().siteUrl}/auth/confirm`,
-  });
-  if (invited.error) return { status: 'error', message: `No se pudo reenviar: ${invited.error.message}` };
-  return { status: 'ok', message: `Invitación reenviada a ${email}.` };
+  const resent = await authProvider().resendInvite(person.auth_user_id);
+  if (!resent.ok) return { status: 'error', message: resent.message };
+  return { status: 'ok', message: `Invitación reenviada a ${resent.email}.` };
 }

@@ -50,7 +50,7 @@ src/
   lib/            utilidades (formato de moneda CRC/USD, fechas en zona America/Costa_Rica)
 supabase/
   migrations/
-  seed.sql        solo datos ficticios (nada sensible)
+  seed/           solo datos ficticios (nada sensible): data.sql, auth.sql (logins locales), logins.json (Neon)
 tests/            unit/, component/
 e2e/              Playwright
 docs/
