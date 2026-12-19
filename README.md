@@ -8,55 +8,45 @@ Va a ser el sistema de registro de la empresa, que hoy funciona con un grupo de 
 
 **MVP en construcción**: Fase 0 (cimientos) y Fase 1 (trabajos, horas y reporte de planilla informativo) del [roadmap](docs/roadmap.md). Los supuestos tomados están en [preguntas-y-supuestos](docs/preguntas-y-supuestos.md); los de la Ronda 7 son del código.
 
-Stack: Next.js 16 + React 19 + Supabase (Postgres, Auth) + Tailwind. Ver [ADR 0001](docs/adr/0001-stack.md).
+Stack: Next.js 16 + React 19 + Neon (Postgres, Auth, Data API) + Tailwind. Ver [ADR 0001](docs/adr/0001-stack.md) y [ADR 0003](docs/adr/0003-neon.md): Supabase sigue disponible detrás de `DB_PROVIDER`.
 
 ## Cómo correrlo en local
 
-Requiere Node ≥ 24 y Docker (para Supabase local).
+Requiere Node ≥ 24. No hace falta Docker: la app local usa la rama `dev` de Neon, con datos ficticios.
 
 ```bash
 npm install
-npm run db:start     # levanta Supabase local y escribe .env.local
-npm run db:reset     # aplica migraciones y el seed ficticio
-npm run dev          # http://localhost:3000
+./scripts/setup-neon.sh   # la primera vez: escribe .env.local para la rama dev
+npm run dev               # http://localhost:3000, con el distintivo DEV
 ```
 
-- Para entrar, usa un correo del seed (p. ej. `fran@example.test`). El código llega a Mailpit: http://127.0.0.1:54324.
-- `npm run check`: lint + tipos + tests. `npm run db:test`: tests de RLS (pgTAP) y `npm run test:e2e`: Playwright; cada uno crea su propia rama desechable en Neon, la prueba y la borra (mientras no exista la rama `dev`, agrega `-- --parent production`). Contra Supabase local: `npm run db:test:supabase` y `npm run test:e2e:supabase`.
-- `npm run db:types` regenera `src/server/database.types.ts` después de cambiar migraciones.
-- Las migraciones al proyecto remoto las aplica Fran.
+- Para entrar, usa tu correo o uno del seed (`supabase/seed/logins.json`). En `dev` el código llega desde el remitente compartido de Neon.
+- El asistente se puede volver a correr: guarda una copia de `.env.local` antes de cambiarlo y salta lo que ya está hecho.
+- `npm run check`: lint + tipos + tests. `npm run db:test` (tests de RLS con pgTAP) y `npm run test:e2e` (Playwright) crean cada uno su propia rama desechable desde `dev`, la prueban y la borran.
+- `npm run db:migrate` aplica las migraciones nuevas a `dev`. Los deploys las aplican solos (ver Publicar).
+- `npm run db:branch` crea, configura y borra ramas desechables. `npm run db:seed` carga el seed ficticio en una rama vacía.
 
-### Con Neon (ADR 0003)
+### Con Supabase (respaldo)
 
-```bash
-npm install
-./scripts/setup-neon.sh   # asistente: llave, migrar production, tu acceso, rama dev con seed, .env.local, SMTP, Netlify
-npm run dev               # rama dev de Neon, con el distintivo DEV
-```
+Para volver a Supabase, pon `DB_PROVIDER=supabase` y las variables de Supabase (`.env.example`).
 
-Se puede volver a correr: guarda una copia de `.env.local` antes de cambiarlo y salta lo que ya está hecho.
-
-### Con un proyecto de Supabase en la nube (sin Docker)
-
-```bash
-npm install
-./scripts/setup-supabase-cloud.sh   # asistente: proyecto, llaves, migraciones, Auth, SMTP, primer socio
-npm run dev
-```
-
-El asistente escribe `.env.local` y se puede volver a correr (recuerda lo ya guardado). Los tests de RLS (`npm run db:test`) dependen del seed ficticio: corren en una rama desechable de Neon que recibe ese seed, nunca en `production`.
+- **Local, con Docker**: `npm run db:start` levanta Supabase y escribe `.env.local`; `npm run db:reset` aplica las migraciones y el seed. El código de entrada llega a Mailpit: http://127.0.0.1:54324. Tests: `npm run db:test:supabase` y `npm run test:e2e:supabase`.
+- **En la nube**: `./scripts/setup-supabase-cloud.sh`.
+- `npm run db:types` regenera `src/server/database.types.ts` desde Supabase local después de cambiar migraciones.
+- En Supabase las migraciones no se aplican solas: las aplica Fran.
 
 ## Publicar en Netlify
 
-`netlify.toml` ya está listo: cada deploy corre `npm run check`, migra su rama de Neon (`production` en `main`; `dev` en previews y deploys de ramas), agrega su dirección a los dominios de confianza de esa rama y construye. Las variables de Neon por contexto las pone `./scripts/setup-neon.sh`. Las migraciones van en dos pasos (primero agregar, después quitar), porque production sigue sirviendo el código viejo mientras corre el build.
+`netlify.toml` ya está listo. Cada deploy:
 
-1. En Netlify, conecta el repo (rama `main`).
-2. En **Site configuration → Environment variables**, agrega:
-   - `NEXT_PUBLIC_SUPABASE_URL` (con `https://`)
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-   - `SUPABASE_SECRET_KEY` (solo el servidor la usa; Netlify la sigue revisando con su detector de secretos)
-   - `NEXT_PUBLIC_SITE_URL` = la URL del sitio en Netlify
-3. En Supabase → **Authentication → URL Configuration**: pon esa URL como Site URL y agrega `https://<sitio>/**` a las Redirect URLs.
+1. corre `npm run check`;
+2. migra su rama de Neon: `production` en `main`, `dev` en previews y deploys de ramas;
+3. agrega su propia dirección a los dominios de confianza de esa rama (Neon Auth rechaza el inicio de sesión desde otras);
+4. construye.
+
+Las variables de Neon por contexto (URLs, secretos, llave de la API) las pone `./scripts/setup-neon.sh`; `NEXT_PUBLIC_SITE_URL` va en Netlify con la URL del sitio. Las migraciones van en dos pasos (primero agregar, después quitar), porque production sigue sirviendo el código viejo mientras corre el build.
+
+Los datos reales se copiaron de Supabase a Neon una sola vez, el 18 dic 2026, con `npm run db:copy` (ADR 0003, fase 6).
 
 ## Instalar en el teléfono
 
@@ -83,9 +73,10 @@ Instalada, se actualiza sola: revisa si hay versión nueva cada vez que pasa a s
 
 ```
 src/domain/     lógica pura (planilla, jornadas, aguinaldo, cargas) con tests
-src/server/     acceso a Supabase (RLS), acciones del servidor, esquemas Zod
+src/server/     acceso a la base (RLS) por Neon o Supabase, acciones del servidor, esquemas Zod
 src/app/        pantallas (Next.js App Router)
-supabase/       migraciones, seed ficticio, tests de RLS
+supabase/       migraciones (las dos bases), seed ficticio, tests de RLS
+scripts/db/     migrar, ramas de Neon, seed, tests en ramas desechables, copia desde Supabase
 tests/, e2e/    Vitest y Playwright
 ```
 

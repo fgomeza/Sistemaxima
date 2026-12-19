@@ -24,11 +24,16 @@ export function clientConfig(url: string): pg.ClientConfig {
 export async function connect(): Promise<pg.Client> {
   const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (!url) throw new Error('Missing DATABASE_URL_UNPOOLED / DATABASE_URL (neon env pull writes them).');
+  return connectTo(url, process.env.NEON_BRANCH_ID ?? '');
+}
+
+/** Connection to a given branch, checking that the URL really belongs to that branch id. */
+export async function connectTo(url: string, branchId: string): Promise<pg.Client> {
   const client = new pg.Client(clientConfig(url));
   await client.connect();
   try {
     const { rows } = await client.query("select current_setting('neon.branch_id', true) as id");
-    assertSameBranch(process.env.NEON_BRANCH_ID ?? '', rows[0].id ?? '');
+    assertSameBranch(branchId, rows[0].id ?? '');
   } catch (error) {
     await client.end();
     throw error;

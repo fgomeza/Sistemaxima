@@ -26,22 +26,27 @@ export function pendingMigrations(files: string[], applied: string[]): string[] 
   return pending;
 }
 
-export type BranchAction = 'migrate' | 'founder' | 'seed' | 'delete';
+export type BranchAction = 'migrate' | 'founder' | 'seed' | 'delete' | 'copy';
 
 /**
  * Guards every script that touches a Neon branch. `production` holds real data: migrating it or
  * granting a founder role there needs --production (the Netlify production build and
  * scripts/setup-neon.sh pass it), and fictitious seed data or deletion never go there. Only throwaway branches can be deleted by script.
+ * The real data copied from Supabase (phase 6) goes into production (with --production) or a
+ * throwaway rehearsal branch, never into dev: dev and every preview must hold only fictitious data.
  */
 export function assertBranchAllowed(action: BranchAction, branch: string, opts: { production: boolean }): void {
   if (!branch) throw new Error('Unknown Neon branch: set NEON_BRANCH (neon env pull writes it).');
   if (branch === 'production') {
-    if (action !== 'migrate' && action !== 'founder') {
+    if (action !== 'migrate' && action !== 'founder' && action !== 'copy') {
       throw new Error(`Refusing to ${action} the production branch: it holds real data.`);
     }
     if (!opts.production) throw new Error(`Changing the production branch (${action}) needs --production.`);
   }
   if (action === 'delete' && branch === 'dev') throw new Error('Refusing to delete the dev branch.');
+  if (action === 'copy' && branch === 'dev') {
+    throw new Error('Refusing to copy real data into the dev branch: it is for fictitious data only.');
+  }
 }
 
 /**

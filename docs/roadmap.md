@@ -35,6 +35,6 @@
 ## Verificación de cada fase (del handoff)
 
 - Pasan el lint, el typecheck y el build.
-- Se prueba contra Supabase local.
+- Se prueba contra la rama `dev` de Neon (datos ficticios) y en ramas desechables (ADR 0003).
 - Entrando como socio, cada cifra derivada se compara con una consulta SQL directa.
 - Una petición sin sesión y una sesión de trabajador no ven nada que no deban.

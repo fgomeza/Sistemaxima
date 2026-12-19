@@ -25,7 +25,8 @@
     "db:migrate": "node --env-file-if-exists=.env.local scripts/db/migrate.mts",
     "db:seed": "node --env-file-if-exists=.env.local scripts/db/seed.mts",
     "db:branch": "node --env-file-if-exists=.env.local scripts/db/branch.mts",
-    "db:trust-origin": "node --env-file-if-exists=.env.local scripts/db/trust-origin.mts"
+    "db:trust-origin": "node --env-file-if-exists=.env.local scripts/db/trust-origin.mts",
+    "db:copy": "node --env-file-if-exists=.env.local scripts/db/copy-from-supabase.mts"
   },
   "dependencies": {
     "@neon/auth": "^0.9.0",

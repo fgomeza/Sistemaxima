@@ -52,14 +52,14 @@ function dataApiUrl(branch: string): string {
 }
 
 /**
- * Writes the variables of an existing branch to .env.branch-<name> (git-ignored by .env*) and
- * returns them. They hold credentials, so callers never print them.
+ * The variables of an existing branch, creating its Data API if it has none. They hold
+ * credentials, so callers never print them.
  */
-export function writeBranchEnv(name: string): Record<string, string> {
+export function branchVars(name: string): Record<string, string> {
   const id = branchInfo(name).id;
   const api = dataApiUrl(name);
   const auth = neon<{ base_url: string; jwks_url: string }>(['neon-auth', 'status', '--branch', name]);
-  const vars = {
+  return {
     NEON_BRANCH: name,
     NEON_BRANCH_ID: id,
     DATABASE_URL: connectionString(name, true),
@@ -68,6 +68,11 @@ export function writeBranchEnv(name: string): Record<string, string> {
     NEON_AUTH_JWKS_URL: auth.jwks_url,
     NEON_DATA_API_URL: api,
   };
+}
+
+/** Writes the variables of an existing branch to .env.branch-<name> (git-ignored by .env*) and returns them. */
+export function writeBranchEnv(name: string): Record<string, string> {
+  const vars = branchVars(name);
   writeFileSync(envFile(name), Object.entries(vars).map(([k, v]) => `${k}=${v}`).join('\n') + '\n', { mode: 0o600 });
   return vars;
 }

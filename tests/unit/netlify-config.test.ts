@@ -43,7 +43,7 @@ describe('netlify.toml deploy contexts (ADR 0003)', () => {
     expect(command(context)).toMatch(/NEXT_PUBLIC_SITE_URL="\$DEPLOY_PRIME_URL" npm run build/);
   });
 
-  it('production stays on Supabase until the cutover (plan phase 6)', () => {
-    expect(env('production').DB_PROVIDER).toBe('supabase');
+  it.each(['production', 'deploy-preview', 'branch-deploy'])('%s runs on Neon (cutover after the phase 6 copy)', (context) => {
+    expect(env(context).DB_PROVIDER).toBe('neon');
   });
 });

@@ -8,7 +8,7 @@
 
 [build]
   # Lint, typecheck and unit tests must pass before a deploy goes out. db:migrate and
-  # db:trust-origin do nothing while DB_PROVIDER is supabase.
+  # db:trust-origin do nothing if DB_PROVIDER is set back to supabase.
   command = "npm run check && npm run db:migrate && npm run db:trust-origin && npm run build"
   # The Next.js build output, which the adapter reads.
   publish = ".next"
@@ -24,8 +24,9 @@
   command = "npm run check && npm run db:migrate -- --production && npm run db:trust-origin && npm run build"
 
 [context.production.environment]
-  # Stays on Supabase until the Neon cutover (plan phase 6).
-  DB_PROVIDER = "supabase"
+  # On Neon since 18 dec 2026, after the one-time copy from Supabase (ADR 0003, phase 6).
+  # Back to Supabase: set "supabase" here (data written in Neon since then does not go back).
+  DB_PROVIDER = "neon"
   NEXT_PUBLIC_DB_ENV = "prod"
 
 [context.deploy-preview]

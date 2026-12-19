@@ -55,6 +55,13 @@ describe('assertBranchAllowed: production is never touched by accident', () => {
     expect(() => assertBranchAllowed('founder', 'dev', { production: false })).not.toThrow();
   });
 
+  it('copying real data (phase 6) goes into production only with --production, and never into dev', () => {
+    expect(() => assertBranchAllowed('copy', 'production', { production: false })).toThrow(/--production/);
+    expect(() => assertBranchAllowed('copy', 'production', { production: true })).not.toThrow();
+    expect(() => assertBranchAllowed('copy', 'dev', { production: true })).toThrow(/dev/);
+    expect(() => assertBranchAllowed('copy', 'copy-20261218', { production: false })).not.toThrow();
+  });
+
   it('refuses when the branch is unknown', () => {
     expect(() => assertBranchAllowed('migrate', '', { production: false })).toThrow(/NEON_BRANCH/);
   });

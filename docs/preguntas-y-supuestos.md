@@ -415,10 +415,10 @@ PR-001 división del turno por fecha (cruce de medianoche) · PR-002 clasificaci
 
 ---
 
-❓ **Q7.9** - **¿Los socios dan acceso desde Personas con una invitación por correo?**: Es el único uso de la llave secreta de Supabase. El login es con un código de 6 dígitos o un enlace (Q6.2). No hay registro público.
+❓ **Q7.9** - **¿Los socios dan acceso desde Personas con una invitación por correo?**: El login es con un código de 6 dígitos (Q6.2). No hay registro público.
 
-➡️ Sí.
-*Confirma: Fran* · ⏳
+**Respuesta:** No hay correo de invitación (Fran, al pasar a Neon, 18 dic 2026; ADR 0003). "Dar acceso" crea el acceso con el correo de la persona y muestra "Ya puede entrar con su correo en <dirección>"; el socio le avisa y la persona entra con el código. Se quitó "Reenviar invitación". El acceso aparece como "Aún no ha entrado" hasta la primera vez que entra. Quitar el acceso borra el rol de socio, no el acceso: sin rol no ve nada.
+*Confirma: Fran* · ✏️
 
 ---
 
