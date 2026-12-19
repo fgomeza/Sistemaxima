@@ -1,5 +1,6 @@
 import 'server-only';
-import { dbProvider, notYetAvailable } from '../provider';
+import { dbProvider } from '../provider';
+import { neonAuth } from './neon';
 import { supabaseAuth } from './supabase';
 import type { AuthProvider } from './types';
 
@@ -11,6 +12,6 @@ export function authProvider(): AuthProvider {
     case 'supabase':
       return supabaseAuth;
     case 'neon':
-      return notYetAvailable('Sign-in');
+      return neonAuth;
   }
 }

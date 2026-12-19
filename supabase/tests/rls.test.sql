@@ -1,7 +1,16 @@
 -- RLS: founders see everything; workers and anonymous requests see nothing (AGENTS.md).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+
+-- Logins by email: Neon assigns their ids per branch (ADR 0003), so tests never hard-code them.
+create temp table logins as
+  select split_part(email, '@', 1) as who, id from auth.users where email like '%@example.test';
+grant select on logins to authenticated;
+create function pg_temp.uid(who text) returns uuid language sql stable
+  as $$ select id from pg_temp.logins l where l.who = uid.who $$;
+create function pg_temp.sign_in(who text) returns text language sql
+  as $$ select set_config('request.jwt.claims', json_build_object('sub', pg_temp.uid(who), 'role', 'authenticated')::text, true) $$;
+select plan(39);
 
 -- Every public table has RLS enabled.
 select is(
@@ -18,9 +27,17 @@ select ok(
   'authenticated can query every public table and anon cannot'
 );
 
+-- Neon: pg_session_jwt must load when each connection starts, or the first request on a new
+-- connection loses its identity (ADR 0003). Supabase has no pg_session_jwt and passes trivially.
+select ok(
+  not exists (select from pg_extension where extname = 'pg_session_jwt')
+    or exists (select from pg_event_trigger where evtname = 'load_session_jwt' and evtevent = 'login' and evtenabled <> 'D'),
+  'Neon: a login event trigger loads pg_session_jwt on every new connection'
+);
+
 -- Founder (María).
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"a0000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+select pg_temp.sign_in('maria');
 select ok(public.is_founder(), 'founder: is_founder() is true');
 select isnt_empty('select * from public.people', 'founder sees people');
 select isnt_empty('select * from public.employments', 'founder sees employments');
@@ -32,8 +49,16 @@ select lives_ok(
   'founder can insert a client'
 );
 
+select throws_ok('select email from auth.users', '42501', null, 'founder: the API cannot read the logins table (everyone''s email)');
+
+-- A signed-in login with no role yet (e.g. a new login before its role is saved).
+select set_config('request.jwt.claims', json_build_object('sub', gen_random_uuid(), 'role', 'authenticated')::text, true);
+select ok(not public.is_founder(), 'a login with no role: is_founder() is false');
+select is_empty('select * from public.people', 'a login with no role sees no people');
+select is_empty('select * from public.employments', 'a login with no role sees no employments (salaries)');
+
 -- Worker.
-select set_config('request.jwt.claims', '{"sub":"a0000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
+select pg_temp.sign_in('trabajador');
 select ok(not public.is_founder(), 'worker: is_founder() is false');
 select is_empty('select * from public.people', 'worker sees no people');
 select is_empty('select * from public.user_roles', 'worker sees no roles');
@@ -51,9 +76,10 @@ select throws_ok(
   '42501', null, 'worker cannot insert'
 );
 select throws_ok(
-  $$insert into public.user_roles (auth_user_id, role) values ('a0000000-0000-4000-8000-000000000005', 'founder')$$,
+  $$insert into public.user_roles (auth_user_id, role) values (pg_temp.uid('trabajador'), 'founder')$$,
   '42501', null, 'worker cannot grant itself the founder role'
 );
+select throws_ok('select email from auth.users', '42501', null, 'worker cannot read the logins table');
 
 -- Anonymous.
 reset role;
@@ -70,6 +96,7 @@ select throws_ok(
   '42501', null, 'anon cannot insert'
 );
 select throws_ok('select public.is_founder()', '42501', null, 'anon cannot call is_founder()');
+select throws_ok('select email from auth.users', '42501', null, 'anon cannot read the logins table');
 
 -- Data rules.
 reset role;

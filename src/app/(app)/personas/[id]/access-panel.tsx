@@ -3,9 +3,10 @@ import { Button } from '@/components/ui/button';
 import { Badge, Card, CardTitle } from '@/components/ui/card';
 import { FormMessage } from '@/components/ui/form-status';
 import { useAction } from '@/hooks/use-form-action';
-import { grantFounderAccess, resendInvitation, revokeAccess } from '@/server/actions/people';
+import { grantFounderAccess, revokeAccess } from '@/server/actions/people';
 
-// AR-004 one login per person; Q1.5 only founders have access in the MVP.
+// AR-004 one login per person; Q1.5 only founders have access in the MVP. No invitation email
+// (ADR 0003): "Aún no ha entrado" until the person first signs in with a code.
 export function AccessPanel({
   personId,
   hasEmail,
@@ -29,7 +30,7 @@ export function AccessPanel({
       </p>
       <p className="mb-3">
         {isFounder ? <Badge tone="green">Socio con acceso</Badge> : hasLogin ? <Badge>Login sin rol de socio</Badge> : <Badge>Sin acceso</Badge>}
-        {invitePending && <Badge tone="amber" className="ml-2">Invitación pendiente</Badge>}
+        {invitePending && <Badge tone="amber" className="ml-2">Aún no ha entrado</Badge>}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         {!isFounder && (
@@ -38,11 +39,6 @@ export function AccessPanel({
             onClick={() => run(() => grantFounderAccess(personId))}
           >
             Dar acceso de socio
-          </Button>
-        )}
-        {isFounder && invitePending && (
-          <Button variant="secondary" disabled={pending} onClick={() => run(() => resendInvitation(personId))}>
-            Reenviar invitación
           </Button>
         )}
         {isFounder && (

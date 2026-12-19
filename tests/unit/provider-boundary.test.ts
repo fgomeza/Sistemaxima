@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 // may import a provider SDK, so switching never touches screens, views, queries or actions.
 // Allowed: src/server/db/{supabase,neon}*.ts and src/server/auth/{supabase,neon}*.ts.
 
-const PROVIDER_SDK = /from\s+['"](@supabase\/[^'"]+|@neon\/[^'"]+)['"]/g;
+const PROVIDER_SDK = /from\s+['"](@supabase\/[^'"]+|@neon\/[^'"]+|@neondatabase\/[^'"]+)['"]/g;
 const SEAM_FILE = /^src\/server\/(db|auth)\/(supabase|neon)[\w-]*\.ts$/;
 
 export function findProviderImports(sources: Map<string, string>): string[] {
@@ -47,10 +47,12 @@ describe('provider seams (ADR 0003)', () => {
       ['src/proxy.ts', "import { createServerClient } from '@supabase/ssr';"],
       ['src/app/auth/confirm/route.ts', "import type { EmailOtpType } from '@supabase/supabase-js';"],
       ['src/server/session.ts', "import { createClient } from './db';"],
+      ['src/server/queries/auth.ts', "import { neon } from '@neondatabase/serverless';"],
     ]);
     expect(findProviderImports(fixtures)).toEqual([
       'src/proxy.ts → @supabase/ssr',
       'src/app/auth/confirm/route.ts → @supabase/supabase-js',
+      'src/server/queries/auth.ts → @neondatabase/serverless',
     ]);
   });
 });

@@ -1,7 +1,8 @@
 // Loads the fictitious seed into the current Neon branch (ADR 0003): supabase/seed/data.sql, then
 // the logins in supabase/seed/logins.json, created through Neon Auth and linked to people by email.
 //
-//   npm run db:seed      the branch in .env.local (NEON_BRANCH); never production
+//   npm run db:seed                  the branch in .env.local (NEON_BRANCH); never production
+//   npm run db:seed -- --if-empty    skip a branch that already has the seed (copied from dev)
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { connect, currentBranch } from './lib/connect.mts';
@@ -22,6 +23,10 @@ async function main() {
   const db = await connect();
   try {
     const { rows } = await db.query('select count(*)::int as n from public.people');
+    if (rows[0].n > 0 && process.argv.includes('--if-empty')) {
+      console.log(`db:seed: ${branch} already has data (copied from its parent): nothing to do.`);
+      return;
+    }
     if (rows[0].n > 0) throw new Error(`${branch} already has people: the seed only goes into an empty branch.`);
 
     await db.query('begin');

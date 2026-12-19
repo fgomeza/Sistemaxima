@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { usePreloadSections, useView, views } from '@/hooks/queries';
 import { makeQueryClient } from '@/lib/query-client';
 import { signOut } from '@/server/actions/auth';
+import { EnvBadge } from './env-badge';
 import { BottomNav, SideNav } from './nav';
 
 /**
@@ -21,9 +22,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Preloader />
       <div className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4">
-          <Link href="/" className="text-lg font-bold text-brand-700">
-            Sistemaxima
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link href="/" className="text-lg font-bold text-brand-700">
+              Sistemaxima
+            </Link>
+            <EnvBadge />
+          </div>
           <div className="flex items-center gap-3 text-sm text-slate-600">
             <SignedInAs />
             <form action={signOut}>

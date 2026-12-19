@@ -1,10 +1,10 @@
 'use server';
 import 'server-only';
+import { siteUrl } from '@/lib/env';
 import { authProvider } from '../auth';
 import { dbError, parseForm, type ActionState } from '../forms';
 import { closeEmploymentSchema, employmentSchema, personSchema, uuid } from '../schemas';
 import { founderClient, requireFounder } from '../session';
-import { getInviteStatus } from '../queries/auth';
 
 // S-013 people and employments.
 export async function createPerson(_: ActionState, form: FormData): Promise<ActionState> {
@@ -54,7 +54,8 @@ export async function closeEmployment(_: ActionState, form: FormData): Promise<A
 
 /**
  * Gives a person founder access: creates (or finds) the login through the auth provider and links
- * it to the person (AR-004). Workers get no access in the MVP (Q1.5).
+ * it to the person (AR-004). Workers get no access in the MVP (Q1.5). On Neon no email goes out
+ * (ADR 0003): the founder tells the person, who signs in with a code.
  */
 export async function grantFounderAccess(personId: string): Promise<ActionState> {
   await requireFounder();
@@ -80,7 +81,7 @@ export async function grantFounderAccess(personId: string): Promise<ActionState>
     .from('user_roles')
     .upsert({ auth_user_id: authUserId, role: 'founder' }, { onConflict: 'auth_user_id' });
   if (role.error) return dbError(role.error);
-  return { status: 'ok', message: 'Acceso de socio activado. Le llegó un correo de invitación.' };
+  return { status: 'ok', message: `Acceso de socio activado. Ya puede entrar con su correo en ${siteUrl()}/login` };
 }
 
 export async function revokeAccess(personId: string): Promise<ActionState> {
@@ -99,28 +100,4 @@ export async function revokeAccess(personId: string): Promise<ActionState> {
   const del = await supabase.from('user_roles').delete().eq('auth_user_id', person.auth_user_id);
   if (del.error) return dbError(del.error);
   return { status: 'ok', message: 'Acceso quitado.' };
-}
-
-/** Sends the invitation again, only to a login that has not accepted it yet. */
-export async function resendInvitation(personId: string): Promise<ActionState> {
-  await requireFounder();
-  const supabase = await founderClient();
-  const { data: person, error } = await supabase
-    .from('people')
-    .select('id, auth_user_id')
-    .eq('id', uuid.parse(personId))
-    .single();
-  if (error) return dbError(error);
-  if (!person.auth_user_id) return { status: 'error', message: 'Esta persona todavía no tiene acceso.' };
-
-  const status = await getInviteStatus(person.auth_user_id);
-  if (status === 'aceptada') {
-    return {
-      status: 'error',
-      message: 'Ya aceptó la invitación: puede entrar desde la página de inicio de sesión con su correo.',
-    };
-  }
-  const resent = await authProvider().resendInvite(person.auth_user_id);
-  if (!resent.ok) return { status: 'error', message: resent.message };
-  return { status: 'ok', message: `Invitación reenviada a ${resent.email}.` };
 }

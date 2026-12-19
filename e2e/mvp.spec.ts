@@ -17,9 +17,12 @@ test('founder records a night shift and sees it in the payroll report', async ({
   await login(page);
 
   await page.goto('/horas?fecha=2026-11-24');
-  await page.getByLabel('+ Agregar persona…').selectOption({ label: 'Trabajador Uno Ejemplo' });
-  await page.getByLabel('Entrada').fill('20:00');
-  await page.getByLabel('Salida').fill('04:00');
+  await page.getByLabel('Agregar persona').selectOption({ label: 'Trabajador Uno Ejemplo' });
+  // TimeField: one box for the hour (labelled by the field) and one for the minutes.
+  await page.getByLabel('Entrada', { exact: true }).fill('20');
+  await page.getByLabel('Entrada, minutos').fill('00');
+  await page.getByLabel('Salida', { exact: true }).fill('04');
+  await page.getByLabel('Salida, minutos').fill('00');
   await expect(page.getByText('nocturna').first()).toBeVisible();
   await expect(page.getByText('2 h extra').first()).toBeVisible();
   await page.getByRole('button', { name: 'Guardar turnos' }).click();

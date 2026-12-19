@@ -1,11 +1,20 @@
 -- S-010 client quotes: numbering (DR-016), accept → job (R28, DR-019) and RLS.
 begin;
 create extension if not exists pgtap with schema extensions;
+
+-- Logins by email: Neon assigns their ids per branch (ADR 0003), so tests never hard-code them.
+create temp table logins as
+  select split_part(email, '@', 1) as who, id from auth.users where email like '%@example.test';
+grant select on logins to authenticated;
+create function pg_temp.uid(who text) returns uuid language sql stable
+  as $$ select id from pg_temp.logins l where l.who = uid.who $$;
+create function pg_temp.sign_in(who text) returns text language sql
+  as $$ select set_config('request.jwt.claims', json_build_object('sub', pg_temp.uid(who), 'role', 'authenticated')::text, true) $$;
 select plan(16);
 
 -- As a founder (María).
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"a0000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+select pg_temp.sign_in('maria');
 
 insert into public.quotes (id, client_id, quote_date, currency, description)
 values ('d0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', '2031-03-10', 'CRC', 'Limpieza de campanas');
@@ -69,7 +78,7 @@ select throws_ok(
 );
 
 -- Worker: sees nothing and cannot accept.
-select set_config('request.jwt.claims', '{"sub":"a0000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
+select pg_temp.sign_in('trabajador');
 select is_empty('select * from public.quotes', 'worker sees no quotes');
 select is_empty('select * from public.quote_items', 'worker sees no quote items');
 select throws_ok(

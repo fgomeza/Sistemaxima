@@ -22,9 +22,19 @@ npm run dev          # http://localhost:3000
 ```
 
 - Para entrar, usa un correo del seed (p. ej. `fran@example.test`). El código llega a Mailpit: http://127.0.0.1:54324.
-- `npm run check`: lint + tipos + tests. `npm run db:test`: tests de RLS (pgTAP). `npm run test:e2e`: Playwright contra local.
+- `npm run check`: lint + tipos + tests. `npm run db:test`: tests de RLS (pgTAP) y `npm run test:e2e`: Playwright; cada uno crea su propia rama desechable en Neon, la prueba y la borra (mientras no exista la rama `dev`, agrega `-- --parent production`). Contra Supabase local: `npm run db:test:supabase` y `npm run test:e2e:supabase`.
 - `npm run db:types` regenera `src/server/database.types.ts` después de cambiar migraciones.
 - Las migraciones al proyecto remoto las aplica Fran.
+
+### Con Neon (ADR 0003)
+
+```bash
+npm install
+./scripts/setup-neon.sh   # asistente: llave, migrar production, tu acceso, rama dev con seed, .env.local, SMTP, Netlify
+npm run dev               # rama dev de Neon, con el distintivo DEV
+```
+
+Se puede volver a correr: guarda una copia de `.env.local` antes de cambiarlo y salta lo que ya está hecho.
 
 ### Con un proyecto de Supabase en la nube (sin Docker)
 
@@ -34,11 +44,11 @@ npm install
 npm run dev
 ```
 
-El asistente escribe `.env.local` y se puede volver a correr (recuerda lo ya guardado). Los tests de RLS (`npm run db:test`) dependen del seed ficticio, así que se corren contra Supabase local.
+El asistente escribe `.env.local` y se puede volver a correr (recuerda lo ya guardado). Los tests de RLS (`npm run db:test`) dependen del seed ficticio: corren en una rama desechable de Neon que recibe ese seed, nunca en `production`.
 
 ## Publicar en Netlify
 
-`netlify.toml` ya está listo: cada deploy corre `npm run check` y el build.
+`netlify.toml` ya está listo: cada deploy corre `npm run check`, migra su rama de Neon (`production` en `main`; `dev` en previews y deploys de ramas), agrega su dirección a los dominios de confianza de esa rama y construye. Las variables de Neon por contexto las pone `./scripts/setup-neon.sh`. Las migraciones van en dos pasos (primero agregar, después quitar), porque production sigue sirviendo el código viejo mientras corre el build.
 
 1. En Netlify, conecta el repo (rama `main`).
 2. En **Site configuration → Environment variables**, agrega:
@@ -66,7 +76,7 @@ Instalada, se actualiza sola: revisa si hay versión nueva cada vez que pasa a s
 | Trabajos | Trabajos con cliente, cuadrilla, horas y costo de mano de obra (ordinaria, extra, feriado, cargas) |
 | Planilla | Reporte informativo por período y persona: salario, extras, feriados, cargas, aguinaldo del período y acumulado; exporta a Excel y CSV. **Calculadora de jornada**: clasifica un turno y calcula su pago, con el resumen para mandarle al trabajador |
 | Cotizaciones | Cotizaciones con número CT-AA-NN, líneas y totales con IVA; "Aceptar y crear trabajo" (S-010, primera parte) |
-| Clientes, Personas, Empresa | Datos base; contrataciones por persona; dar acceso de socio y reenviar la invitación a quien no la ha aceptado |
+| Clientes, Personas, Empresa | Datos base; contrataciones por persona; dar acceso de socio (la persona entra con un código a su correo) |
 | Configuración | Feriados, tasas de cargas y parámetros de jornada, todos con fecha; y Mis preferencias (formato de hora de 12 o 24 h, de cada usuario) |
 
 ## Código

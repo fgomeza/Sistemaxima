@@ -1,5 +1,6 @@
 import type { NextRequest, NextResponse } from 'next/server';
-import { dbProvider, notYetAvailable } from '../provider';
+import { dbProvider } from '../provider';
+import { neonProxySession } from './neon-proxy';
 import { supabaseProxySession } from './supabase-proxy';
 
 // No 'server-only' here: this runs inside src/proxy.ts.
@@ -18,6 +19,6 @@ export function proxySession(request: NextRequest): Promise<ProxySession> {
     case 'supabase':
       return supabaseProxySession(request);
     case 'neon':
-      return notYetAvailable('The session check');
+      return neonProxySession(request);
   }
 }

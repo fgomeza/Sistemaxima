@@ -72,16 +72,6 @@ export const supabaseAuth: AuthProvider = {
     return data.user.email_confirmed_at ? 'aceptada' : 'pendiente';
   },
 
-  async resendInvite(userId) {
-    const admin = adminClient();
-    const { data: login } = await admin.auth.admin.getUserById(userId);
-    const email = login.user?.email;
-    if (!email) return { ok: false, message: 'No se encontró el correo de su acceso.' };
-    const invited = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: confirmUrl() });
-    if (invited.error) return { ok: false, message: `No se pudo reenviar: ${invited.error.message}` };
-    return { ok: true, email };
-  },
-
   // Link from the login and invite emails. Two formats:
   // - token_hash: our templates (supabase/templates); works on any device.
   // - code: Supabase's default template (PKCE). Works only in the browser that asked for it,

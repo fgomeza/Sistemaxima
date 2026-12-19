@@ -1,4 +1,10 @@
 // Public configuration, safe for the browser bundle.
+
+/** The app's own address, for links in messages and emails. */
+export function siteUrl(): string {
+  return process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+}
+
 export function publicEnv() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -11,5 +17,5 @@ export function publicEnv() {
   if (protocol !== 'https:' && !local) {
     throw new Error(`NEXT_PUBLIC_SUPABASE_URL must use https:// (got ${url}).`);
   }
-  return { url, key, siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000' };
+  return { url, key, siteUrl: siteUrl() };
 }

@@ -16,8 +16,3 @@ export function dbProvider(): DbProvider {
   }
   return parsed.data;
 }
-
-/** Thrown by a seam until its Neon adapter exists (plan phase 3). */
-export function notYetAvailable(what: string): never {
-  throw new Error(`${what} is not available on Neon yet: set DB_PROVIDER=supabase.`);
-}

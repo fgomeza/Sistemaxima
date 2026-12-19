@@ -1,5 +1,6 @@
 import 'server-only';
-import { dbProvider, notYetAvailable } from '../provider';
+import { dbProvider } from '../provider';
+import { neonServerClient } from './neon';
 import { supabaseServerClient } from './supabase';
 
 /** The PostgREST query builder the app uses: `from()` and `rpc()`, nothing provider-specific. */
@@ -14,6 +15,8 @@ export async function dataClient(): Promise<DataClient> {
     case 'supabase':
       return supabaseServerClient();
     case 'neon':
-      return notYetAvailable('The data client');
+      // @neon/postgrest-js 0.3 is built on @supabase/postgrest-js 2.79, older than supabase-js's copy:
+      // the query methods the app uses are the same, only newer internals differ in the types.
+      return (await neonServerClient()) as unknown as DataClient;
   }
 }

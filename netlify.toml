@@ -1,18 +1,47 @@
 # Netlify: Git-connected deploys from `main`. Node version comes from .nvmrc.
+#
+# Database (ADR 0003): every build migrates its Neon branch before building, so the new code never
+# runs on an old schema. Production uses the `production` branch; deploy previews and branch
+# deploys use `dev` (fictitious data). Migrations must be expand-then-contract: production keeps
+# serving the old code while the build runs. Branch URLs and secrets live in the Netlify UI, per
+# context (scripts/setup-neon.sh sets them); only non-secret values are here.
 
 [build]
-  # Lint, typecheck and unit tests must pass before a deploy goes out.
-  command = "npm run check && npm run build"
+  # Lint, typecheck and unit tests must pass before a deploy goes out. db:migrate and
+  # db:trust-origin do nothing while DB_PROVIDER is supabase.
+  command = "npm run check && npm run db:migrate && npm run db:trust-origin && npm run build"
   # The Next.js build output, which the adapter reads.
   publish = ".next"
 
 [build.environment]
   NEXT_TELEMETRY_DISABLED = "1"
-  # Backend for data and logins (ADR 0003). Stays on Supabase until the Neon cutover (plan phase 6).
-  DB_PROVIDER = "supabase"
   # NEXT_PUBLIC_* values are embedded in the build output on purpose; keep Netlify's secret
-  # scanner from failing the deploy on them. SUPABASE_SECRET_KEY is still scanned.
-  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,NEXT_PUBLIC_SITE_URL"
+  # scanner from failing the deploy on them. SUPABASE_SECRET_KEY and the Neon secrets are still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,NEXT_PUBLIC_SITE_URL,NEXT_PUBLIC_DB_ENV"
+
+[context.production]
+  # --production: the migration runner refuses the production branch without it.
+  command = "npm run check && npm run db:migrate -- --production && npm run db:trust-origin && npm run build"
+
+[context.production.environment]
+  # Stays on Supabase until the Neon cutover (plan phase 6).
+  DB_PROVIDER = "supabase"
+  NEXT_PUBLIC_DB_ENV = "prod"
+
+[context.deploy-preview]
+  # Messages link to this deploy, not to production (NEXT_PUBLIC_* is fixed at build time).
+  command = "npm run check && npm run db:migrate && npm run db:trust-origin && NEXT_PUBLIC_SITE_URL=\"$DEPLOY_PRIME_URL\" npm run build"
+
+[context.deploy-preview.environment]
+  DB_PROVIDER = "neon"
+  NEXT_PUBLIC_DB_ENV = "dev"
+
+[context.branch-deploy]
+  command = "npm run check && npm run db:migrate && npm run db:trust-origin && NEXT_PUBLIC_SITE_URL=\"$DEPLOY_PRIME_URL\" npm run build"
+
+[context.branch-deploy.environment]
+  DB_PROVIDER = "neon"
+  NEXT_PUBLIC_DB_ENV = "dev"
 
 # Netlify's Next.js adapter. Declared explicitly so it always runs; update it by bumping the
 # @netlify/plugin-nextjs devDependency.

@@ -8,7 +8,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { connect, currentBranch } from './lib/connect.mts';
-import { assertBranchAllowed, pendingMigrations } from './lib/migrations.mts';
+import { assertBranchAllowed, pendingMigrations, refreshSchemaArgs } from './lib/migrations.mts';
+import { neonQuiet } from './lib/neon-cli.mts';
 import { toNeon } from './lib/to-neon.mts';
 
 const dir = path.resolve(import.meta.dirname, '../../supabase/migrations');
@@ -42,10 +43,7 @@ async function main() {
     const { rows } = await db.query('select version from app_meta.schema_migrations');
     const files = readdirSync(dir).filter((f) => f.endsWith('.sql'));
     const pending = pendingMigrations(files, rows.map((r) => r.version as string));
-    if (!pending.length) {
-      console.log(`db:migrate: ${branch} is up to date (${files.length} migrations).`);
-      return;
-    }
+    if (!pending.length) console.log(`db:migrate: ${branch} is up to date (${files.length} migrations).`);
     for (const file of pending) {
       const sql = toNeon(readFileSync(path.join(dir, file), 'utf8'));
       await db.query('begin');
@@ -60,11 +58,13 @@ async function main() {
         throw new Error(`${file}: ${(error as Error).message}`);
       }
     }
-    // The Data API caches the schema: tell it about new tables and functions.
-    await db.query("notify pgrst, 'reload schema'");
   } finally {
     await db.end();
   }
+  // Every run, even when up to date, in case an earlier refresh failed: a stale Data API cache
+  // answered as if the user had no identity on some requests (phase 3).
+  neonQuiet(refreshSchemaArgs(branch));
+  console.log(`db:migrate: ${branch} Data API schema cache refreshed.`);
 }
 
 main().catch((error: Error) => {

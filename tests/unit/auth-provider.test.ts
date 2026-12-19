@@ -87,12 +87,6 @@ describe('Supabase AuthProvider (ADR 0003)', () => {
     expect(await supabaseAuth.loginStatus(USER)).toBeNull();
   });
 
-  it('resendInvite: sends the invitation again to the login email', async () => {
-    sb.admin.getUserById.mockResolvedValueOnce({ data: { user: { email: 'maria@example.test' } }, error: null });
-    sb.admin.inviteUserByEmail.mockResolvedValueOnce({ data: { user: { id: USER } }, error: null });
-    expect(await supabaseAuth.resendInvite(USER)).toEqual({ ok: true, email: 'maria@example.test' });
-  });
-
   it('confirmLink: accepts token_hash links and PKCE codes, rejects anything else', async () => {
     sb.auth.verifyOtp.mockResolvedValueOnce({ error: null });
     expect(await supabaseAuth.confirmLink(new URLSearchParams('token_hash=abc&type=invite'))).toBe(true);
